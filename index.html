@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optimisation - Revision</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #151c34;
+      --soft: #202a4b;
+      --text: #e6ebff;
+      --muted: #a9b3d9;
+      --accent: #7ea2ff;
+      --ok: #39d98a;
+      --bad: #ff6b6b;
+      --warn: #ffd166;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, #172348, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 20px; }
+    .hero {
+      background: linear-gradient(135deg, #273b7a, #19264f);
+      border: 1px solid #34487e;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.6rem; }
+    h2 { margin-top: 0; font-size: 1.2rem; }
+    h3 { margin: 14px 0 6px; font-size: 1.02rem; }
+    .muted { color: var(--muted); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab {
+      border: 1px solid #394f8b;
+      background: #1a2752;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    .tab.active { background: #29408a; border-color: #6a8eff; }
+    .panel {
+      background: color-mix(in srgb, var(--panel), black 8%);
+      border: 1px solid #2e3b69;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .card {
+      background: var(--soft);
+      border: 1px solid #32457f;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .btn {
+      border: 1px solid #4c67b3;
+      background: #23356b;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn.good { background: #184d35; border-color: #2ea16e; }
+    .btn.bad { background: #5a2323; border-color: #ad4545; }
+    a.btn { text-decoration: none; display: inline-block; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .hidden { display: none; }
+    .flash {
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+    .q {
+      background: #1d2a54;
+      border: 1px solid #38508e;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 6px 0;
+    }
+    .stat { font-weight: 600; }
+    .ok { color: var(--ok); }
+    .badtxt { color: var(--bad); }
+    .tag {
+      display: inline-block;
+      border: 1px solid #425ea7;
+      background: #1a2b5c;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.82rem;
+      margin-right: 6px;
+      margin-bottom: 4px;
+    }
+    code, .mono {
+      background: #1b264d;
+      border: 1px solid #304480;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-family: Consolas, "Courier New", monospace;
+    }
+    .week-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 10px 0 14px;
+    }
+    .week-tab {
+      border: 1px solid #3b528f;
+      background: #18264f;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .week-tab.active { background: #3557b5; border-color: #8eafff; }
+    .notes {
+      background: #171f3d;
+      border: 1px solid #314578;
+      border-radius: 12px;
+      padding: 14px 16px;
+      max-height: 75vh;
+      overflow: auto;
+    }
+    .notes h2 { margin: 0 0 4px; font-size: 1.15rem; }
+    .notes h3 {
+      margin: 16px 0 6px;
+      font-size: 1rem;
+      color: #b8cbff;
+      border-bottom: 1px solid #2e3f6e;
+      padding-bottom: 4px;
+    }
+    .notes ul, .exam-body ul { margin: 0 0 8px 18px; padding: 0; }
+    .notes ol, .exam-body ol { margin: 0 0 8px 20px; padding: 0; }
+    .notes li, .exam-body li { margin: 4px 0; max-width: 78ch; }
+    .notes p, .exam-body p { margin: 4px 0 10px; max-width: 78ch; line-height: 1.55; }
+    .notes .week-sub { color: var(--muted); margin-bottom: 10px; }
+    .notes .callout, .callout {
+      background: #22315f;
+      border: 1px solid #3d5698;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 0 0 12px;
+      color: #d7e2ff;
+    }
+    .notes .formula-box, .formula-box {
+      background: #1a274c;
+      border: 1px solid #3d5698;
+      border-left: 3px solid #7ea2ff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 8px 0 14px;
+      max-width: 78ch;
+    }
+    .notes .formula-box p, .formula-box p { margin: 6px 0; }
+    .notes table, .exam-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px;
+      font-size: 0.92rem;
+    }
+    .notes th, .notes td, .exam-body th, .exam-body td {
+      border: 1px solid #35497f;
+      padding: 7px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .notes th, .exam-body th { background: #1f2d58; color: #cfe0ff; }
+    .warn { color: var(--warn); }
+    .pdf-link { margin-right: 8px; margin-bottom: 8px; }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="notes.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Optimisation - Exam Revision</h1>
+      <p class="muted">
+        COMP47790 / COMP30930. Built from the lecture slides, labs and past papers.
+        Weeks carry extra worked questions because the exam is mostly formulation, simplex and short proofs.
+      </p>
+      <div class="row">
+        <span class="tag">LP and Simplex</span>
+        <span class="tag">Duality</span>
+        <span class="tag">ILP formulation</span>
+        <span class="tag">Convex / ADAM</span>
+        <span class="tag">Approximation</span>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="overview">Weeks</button>
+      <button class="tab" data-tab="flashcards">Flashcards</button>
+      <button class="tab" data-tab="quiz">Practice questions</button>
+      <button class="tab" data-tab="exam">Exam practice</button>
+    </div>
+
+    <section class="panel" id="overview">
+      <h2>Slide notes by week</h2>
+      <p class="muted">Each week has the lecture idea, then more example questions than a definition list. Try the question before reading the answer.</p>
+      <div class="week-tabs" id="weekTabs"></div>
+      <div class="notes" id="weekNotes"></div>
+    </section>
+
+    <section class="panel hidden" id="flashcards">
+      <h2>Flashcards</h2>
+      <div class="card flash">
+        <div class="muted" id="fcMeta"></div>
+        <div class="stat" id="fcFront"></div>
+        <div id="fcBack" class="hidden"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="showAnswer">Show/Hide Answer</button>
+        <button class="btn" id="prevCard">Prev</button>
+        <button class="btn" id="nextCard">Next</button>
+        <button class="btn" id="shuffleCards">Shuffle</button>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="quiz">
+      <h2>Practice questions</h2>
+      <p class="muted">Short exam-style items. Pick an answer. A fresh set of 10 is drawn from the bank.</p>
+      <div id="quizBox"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="newQuiz">New 10-question set</button>
+        <span class="stat" id="quizScore"></span>
+      </div>
+    </section>
+
+    <section class="panel hidden exam-body" id="exam">
+      <h2>Exam practice</h2>
+      <p class="muted">Format and hints from the module briefing, with what each line means when you are writing. Worked answers for the three past papers are the PDFs, written in the same shape as the 2025/26 answer sheet: the solution, then what each chunk of marks is for.</p>
+
+      <div class="row" style="margin: 8px 0 12px">
+        <a class="btn pdf-link" href="answers/comp47790_23_solutions.pdf">2023 solutions (Spring 22/23, 2 hours)</a>
+        <a class="btn pdf-link" href="answers/comp47790_24_solutions.pdf">2024 file solutions (Autumn 25/26 paper)</a>
+        <a class="btn pdf-link" href="answers/comp47790_25_solutions.pdf">2025 file solutions (Spring 24/25 paper)</a>
+      </div>
+      <p class="muted">The files in <code>exam_papers</code> are named 23, 24 and 25. The 24 file is the Autumn 2025/26 paper and the 25 file is the Spring 2024/25 paper. The 2026 sheet is the official one with solutions already on it, so it is not rewritten here.</p>
+
+      <h3>Format, and what it means</h3>
+      <div class="callout">
+        <p><b>Recent 60-minute papers</b> (the 24 file, the 25 file, and 2026): answer Question 1 and any two of Questions 2, 3 and 4. Q1 is 30 marks. Each of Q2, Q3 and Q4 is 35. Doing Q1 plus two long questions is 100. The Spring 2022/23 paper was 2 hours: Q1 was 40 marks in ten short parts, and each long question was 30.</p>
+      </div>
+      <table>
+        <tr><th>What the briefing says</th><th>What you actually do</th></tr>
+        <tr>
+          <td>Q1 has multiple-choice and short-answer parts. About 6 parts. One or two sentences on the short ones.</td>
+          <td>Q1 is compulsory and it is the fastest marks. Do it first. A short part wants the fact, not a paragraph. If you are writing a third sentence you have left the mark scheme.</td>
+        </tr>
+        <tr>
+          <td>For multiple choice, unless it asks for justification, just write the option.</td>
+          <td>Write the letter. "Select all that apply" means more than one letter can be right, and wrong extras are penalised (the 2026 sheet says partial credit per selection). Do not add a paragraph unless that part says "briefly explain". Spring 2022/23 parts (g) and (h) did ask for a brief explanation. Those two sentences are the whole answer.</td>
+        </tr>
+        <tr>
+          <td>You should be able to tell whether an LP is infeasible just by looking at the constraints, without solving it.</td>
+          <td>Look for a contradiction before you build a tableau. Typical pattern: all variables non-negative, so a linear form is at least 0, but a constraint says that form is at most a negative number. Or one constraint forces a sum to be large and another forces the same sum to be small. State the contradiction in one sentence. That is the 5 marks.</td>
+        </tr>
+        <tr>
+          <td>Carefully decide which 2 of Q2, Q3, Q4. Do not answer a subpart from Q2, a subpart from Q3 and a subpart from Q4.</td>
+          <td>Each long question is marked as one question. Half of three questions is not two questions. Pick the two you can finish. A formulation you can write cleanly is usually safer than a simplex you will not finish. If you start Q2(a), leave time for Q2(b) as well.</td>
+        </tr>
+      </table>
+      <div class="formula-box">
+        <p><b>Time on a 60-minute paper.</b> Q1 is 30/100, so about 15 to 18 minutes. Each long question is 35/100, so about 20 minutes, and that includes reading. On the 2-hour 2023 paper, Q1 is about 45 minutes and each long question about 35 minutes.</p>
+        <p><b>Materials.</b> Calculator is allowed. The Spring 2022/23 paper and the Spring 2024/25 paper also allowed one A4 sheet of notes. The Autumn 2025/26 paper and the 2026 paper did not. Check the cover of the paper in front of you. Answers go in the 12-page booklet, including Q1.</p>
+      </div>
+
+      <h3>Hints, and what each one means</h3>
+      <table>
+        <tr><th>Hint</th><th>What it means for the answer</th></tr>
+        <tr>
+          <td>Be comfortable formulating integer linear programmes from a short piece of English.</td>
+          <td>This is the most reliable long-question type. Order the answer as: decision variables (what a 0 and a 1 mean), objective, each constraint in words and then as an inequality, then the domain. Binary patterns that keep coming back: exactly one is <span class="mono">x+y=1</span>, at most one is <span class="mono">x+y&le;1</span>, at least two of three is <span class="mono">x+y+z&ge;2</span>, "if x then y" is <span class="mono">x&le;y</span>, "if x then not y" is <span class="mono">x+y&le;1</span>, "z only if both x and y" is <span class="mono">z&le;x</span> and <span class="mono">z&le;y</span>, "if x is not selected then y is not" is <span class="mono">y&le;x</span>.</td>
+        </tr>
+        <tr>
+          <td>Be able to run simplex, mainly either phase 1 or phase 2, just to show you know how it works.</td>
+          <td>You are not expected to invent a new algorithm. You are expected to produce tableaus. State the variables, put the LP in equation form with slacks or artificials, show the pivot column (most negative objective coefficient for a maximisation), the ratios, the pivot row, and the row operations. Read the solution back in the original words (hours, foods, points), not only as x1 and x2. If the question says "phase 1 only" or "a feasible solution", stop when the artificial objective hits 0. Do not keep going into phase 2.</td>
+        </tr>
+        <tr>
+          <td>The JuMP site has modelling examples. Not all of them are ILPs.</td>
+          <td>Use it as a phrasebook for constraints, not as something to memorise. In the exam you write the maths, not Julia. Continuous quantities (hours, kilograms) stay continuous. Choices (select this feature, assign this patient) are binary.</td>
+        </tr>
+        <tr>
+          <td>Definitely know duality, both directions.</td>
+          <td>A full-mark dual has three pieces: the objective (max swaps with min, and the old right-hand side becomes the new cost vector), one dual constraint per primal variable, and a sign or a free status for each dual variable. The 2026 sheet gives the rule for a minimisation primal. For a maximisation primal the inequality directions flip. A fast check: the dual of your dual, after you tidy signs, should be the primal again.</td>
+        </tr>
+        <tr>
+          <td>There will be a question on approximation algorithms. Do not panic at the summations.</td>
+          <td>The block of sums in the briefing is the facility-location ILP (open facilities, assign every client, assign only to an open facility). You are not asked to derive a new proof from scratch. You are asked to use the lecture pattern. Vertex cover: solve the LP, take every vertex with fractional value at least 1/2. That is a 2-approximation, because each edge has an endpoint at least 1/2, and you at most double the LP cost, and the LP cost is a lower bound on the integer optimum. Set cover: treat the fractional value as a probability. Plain rounding leaves a constant fraction of elements uncovered (about 1/e). Multiply the probability by log n, or repeat log n times. The expected cost scales by that same factor, so you get a log n approximation. Say which part is feasibility and which part is the ratio. That split is how the 2026 set-cover part is marked.</td>
+        </tr>
+        <tr>
+          <td>If a genetic algorithm or simulated annealing question appears, know the representation, the objective, and the neighbourhood.</td>
+          <td>Three short labelled paragraphs are enough. Representation: what one candidate looks like (a bit string, a permutation, an array of timeslots). Objective or energy: what is minimised, and how a hard constraint is penalised much more heavily than a soft one. Neighbourhood or operators: one move (flip a bit, move one exam, swap two cities) or, for a GA, name selection, crossover and mutation. If mutation is zero, say what can never appear: any allele missing from the whole population.</td>
+        </tr>
+        <tr>
+          <td>Conceptual understanding of the slide examples. No need to memorise every formula, especially for convex optimisation. Two sentences, not a long paragraph.</td>
+          <td>Know what the method is doing, not a page of symbols. Gradient descent uses one step size for every coordinate, so a narrow valley oscillates. Momentum keeps a velocity, so a consistent direction speeds up and a zigzag cancels. ADAM keeps that velocity and also divides by a decaying average of squared gradients, so each coordinate gets its own step size. Adagrad's denominator is a sum of squares and only grows, so the step can die while the gradient is still nonzero. RMSProp and ADAM replace that sum by a decaying average. Newton divides by the second derivative (or multiplies by the inverse Hessian). Near a solution that is fast. On a flat plateau the second derivative is near zero, so the step explodes. Two sentences of that kind match the mark scheme.</td>
+        </tr>
+        <tr>
+          <td>Past papers help, but some topics in old papers were not reached this year. Older BSc papers with a COMP3 code for the same module are slightly easier and still fair practice.</td>
+          <td>Use the PDFs on this site for the questions that match the lectures you had: formulation, simplex, duals, convex methods, rounding. If a part depends on a topic the lecturer skipped, it is still useful reading, but it is a worse bet under time pressure than a formulation you have practised.</td>
+        </tr>
+      </table>
+
+      <h3>How a long answer is shaped</h3>
+      <div class="grid">
+        <div class="card">
+          <h3>Formulation</h3>
+          <p><code>Variables and their meaning, then objective, then one constraint per rule, then the domain.</code></p>
+          <p>If a rule is missing, that constraint is a chunk of the marks on its own. The 2026 feature-selection part splits capacity, dependency and conflict into separate mark blocks.</p>
+        </div>
+        <div class="card">
+          <h3>Simplex</h3>
+          <p><code>LP, slacks or artificials, tableau, pivot column, ratios, pivot row, new tableau, read off x and the objective in words.</code></p>
+          <p>A wrong pivot can still earn the row-operation marks if the arithmetic follows from the pivot you chose. Say which row and column you picked, and show the ratio.</p>
+        </div>
+        <div class="card">
+          <h3>Dual</h3>
+          <p><code>Max or min, new objective, one constraint per old variable, sign of each new variable.</code></p>
+          <p>Equality in the primal makes the dual variable free. A free primal variable makes the dual constraint an equality.</p>
+        </div>
+        <div class="card">
+          <h3>Short explanation</h3>
+          <p><code>Claim, then the mechanism, then one concrete consequence.</code></p>
+          <p>Stop at about two sentences unless the part is worth 10 marks or more. A 5-mark "what is the advantage of Newton" part is one correct option plus, if they ask, one sentence on curvature.</p>
+        </div>
+      </div>
+
+      <h3>Drills</h3>
+      <p class="muted">Write the answer, then open the points. These are the same types as the long questions, shortened.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Drill 1. Binary constraints</h3>
+          <p>x, y, z are binary. Encode: at least two are selected; z only if x and y are both selected; if x is selected then y is not.</p>
+          <button class="btn" onclick="this.nextElementSibling.classList.toggle('hidden')">Show the points a marker looks for</button>
+          <div class="formula-box hidden">
+            <p>\(x+y+z \ge 2\).</p>
+            <p>\(z \le x\) and \(z \le y\).</p>
+            <p>\(x+y \le 1\).</p>
+            <p>Domain \(x,y,z \in \{0,1\}\) if it has not already been stated.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Drill 2. Infeasible by inspection</h3>
+          <p>Maximise \(x_1+x_2\) subject to \(x_1-x_3 \le 4\), \(x_1+x_2 \ge 2\), \(x_1+x_3 \le -1\), all variables \(\ge 0\). Infeasible, unbounded, or optimal?</p>
+          <button class="btn" onclick="this.nextElementSibling.classList.toggle('hidden')">Show the points a marker looks for</button>
+          <div class="formula-box hidden">
+            <p>Infeasible. \(x_1 \ge 0\) and \(x_3 \ge 0\) so \(x_1+x_3 \ge 0\), which cannot be \(\le -1\).</p>
+            <p>No tableau is required.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Drill 3. Vertex cover rounding</h3>
+          <p>Which rule is the 2-approximation: take \(x_v^*&gt;0\), take \(x_v^*=1\), or take \(x_v^* \ge 1/2\)?</p>
+          <button class="btn" onclick="this.nextElementSibling.classList.toggle('hidden')">Show the points a marker looks for</button>
+          <div class="formula-box hidden">
+            <p>Take every vertex with \(x_v^* \ge 1/2\).</p>
+            <p>Every edge constraint \(x_u+x_v \ge 1\) has at least one endpoint at least \(1/2\), so the cover is feasible. The selected set costs at most twice the LP solution, and the LP solution is at most the integer optimum.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Drill 4. Why Adagrad stops</h3>
+          <p>Adagrad makes fast early progress and then the parameters freeze, even though the gradient is not zero. Why, and which method fixes that particular fault?</p>
+          <button class="btn" onclick="this.nextElementSibling.classList.toggle('hidden')">Show the points a marker looks for</button>
+          <div class="formula-box hidden">
+            <p>The denominator is the square root of the sum of all past squared gradients. That sum never shrinks, so the effective step size tends to zero.</p>
+            <p>RMSProp, and ADAM which uses the same idea, keep a decaying average of squared gradients instead of a raw sum.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:10px">
+        <h3>Dual sign recipe</h3>
+        <p>Use this on every dual part. It matches the 2026 worked dual.</p>
+        <table>
+          <tr><th>Primal is a minimisation</th><th>Dual is a maximisation</th></tr>
+          <tr><td>\(\ge\) constraint</td><td>dual variable \(\ge 0\)</td></tr>
+          <tr><td>\(=\) constraint</td><td>dual variable free</td></tr>
+          <tr><td>\(\le\) constraint</td><td>dual variable \(\le 0\)</td></tr>
+          <tr><td>variable \(\ge 0\)</td><td>dual constraint \(\le\)</td></tr>
+          <tr><td>variable free</td><td>dual constraint \(=\)</td></tr>
+          <tr><td>variable \(\le 0\)</td><td>dual constraint \(\ge\)</td></tr>
+        </table>
+        <p>If the primal is a maximisation, the dual is a minimisation and every inequality in that table flips. Equality and "free" stay as they are. The right-hand side of the primal becomes the dual objective. The objective coefficients of the primal become the dual right-hand side.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll(".tab");
+    const panels = ["overview", "flashcards", "quiz", "exam"];
+    tabs.forEach(btn => {
+      btn.addEventListener("click", () => {
+        tabs.forEach(t => t.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        panels.forEach(id => document.getElementById(id).classList.toggle("hidden", id !== target));
+        if (target === "exam" && window.renderMathInElement) {
+          renderMathInElement(document.getElementById("exam"), {
+            delimiters: [
+              {left: "$$", right: "$$", display: true},
+              {left: "$", right: "$", display: false},
+              {left: "\\(", right: "\\)", display: false},
+              {left: "\\[", right: "\\]", display: true}
+            ],
+            throwOnError: false
+          });
+        }
+      });
+    });
+
+    const weekTabs = document.getElementById("weekTabs");
+    const weekNotes = document.getElementById("weekNotes");
+    function showWeek(id) {
+      const week = (window.WEEK_NOTES || []).find(w => w.id === id) || window.WEEK_NOTES[0];
+      if (!week) {
+        weekNotes.innerHTML = "<p>Notes failed to load. Refresh the page.</p>";
+        return;
+      }
+      weekTabs.querySelectorAll(".week-tab").forEach(b => b.classList.toggle("active", b.dataset.week === week.id));
+      weekNotes.innerHTML = `
+        <h2>${week.label}: ${week.title}</h2>
+        <div class="week-sub">${week.source || ""}</div>
+        ${week.html}`;
+      if (window.renderMathInElement) {
+        renderMathInElement(weekNotes, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    }
+    (window.WEEK_NOTES || []).forEach((w, i) => {
+      const b = document.createElement("button");
+      b.className = "week-tab" + (i === 0 ? " active" : "");
+      b.dataset.week = w.id;
+      b.textContent = w.label;
+      b.onclick = () => showWeek(w.id);
+      weekTabs.appendChild(b);
+    });
+    showWeek((window.WEEK_NOTES && window.WEEK_NOTES[0] && window.WEEK_NOTES[0].id) || "w1");
+    window.addEventListener("load", () => {
+      const active = document.querySelector(".week-tab.active");
+      if (active) showWeek(active.dataset.week);
+    });
+
+    const flashcards = [
+      {q: "Standard form of an optimisation problem?", a: "min f(x) subject to h(x)=0 and g(x)<=0. Maximise is the same as minimising the negative."},
+      {q: "When does an LP optimum sit at a vertex?", a: "If an optimum exists, at least one is a vertex (basic feasible solution). An unbounded LP is feasible and has no optimum."},
+      {q: "How do you spot an unbounded simplex step?", a: "The entering column has no positive entry, so there is no leaving row. The objective can improve forever along that edge."},
+      {q: "What does phase 1 minimise?", a: "The sum of artificial variables. If the minimum is 0 you have a basic feasible solution. If it is positive the LP is infeasible."},
+      {q: "Does simplex always terminate?", a: "Only with an anti-cycling rule (Bland or lexicographic). Degenerate bases can share the same objective and a bad pivot rule can cycle."},
+      {q: "Simplex complexity?", a: "Finitely many steps with anti-cycling, but the worst case is exponential, not polynomial. LP itself is polynomial by other algorithms."},
+      {q: "Weak duality for a max primal?", a: "Every feasible dual objective is at least as large as every feasible primal objective. So a dual feasible value is an upper bound."},
+      {q: "If the dual is infeasible, what about the primal?", a: "The primal is infeasible or unbounded. It cannot have an optimal solution, or the dual would too."},
+      {q: "RHS changes inside the sensitivity range. What stays fixed?", a: "The basis. The basic values and the objective value both change, because x_B = B^{-1} b."},
+      {q: "Objective coefficient changes inside its range. What stays fixed?", a: "The basis and the basic values. The objective value changes, because the costs changed."},
+      {q: "LP relaxation versus ILP, minimisation.", a: "z_dual = z_LP <= z_ILP when strong duality holds. An integer LP solution is feasible for the relaxation. LP feasible does not imply ILP feasible."},
+      {q: "If x then y, both binary.", a: "x <= y. If x is 1, y must be 1."},
+      {q: "Local minimum of a convex function on a convex set?", a: "It is a global minimum. That is the property that makes convex problems easier."},
+      {q: "Why does plain gradient descent zigzag on a long thin valley?", a: "One learning rate for every coordinate. The steep side forces a small rate, so the flat side crawls."},
+      {q: "ADAM versus gradient descent, in one line.", a: "ADAM keeps a momentum of the gradient and a decaying average of squared gradients, so each parameter gets its own step size."},
+      {q: "Why can Adagrad halt early?", a: "Its denominator is a cumulative sum of squared gradients, so it only grows and the step size collapses."},
+      {q: "Why can a Newton step explode?", a: "The step divides by the second derivative, or multiplies by the inverse Hessian. A flat plateau has curvature near zero."},
+      {q: "Vertex cover 2-approximation rounding?", a: "Take every vertex with LP value at least 1/2."},
+      {q: "Why multiply set-cover probabilities by log n?", a: "Plain probabilities leave elements uncovered with probability about 1/e. The log n boost makes a miss unlikely, and multiplies the expected cost by log n."},
+      {q: "Is the feasible region of an LP always bounded?", a: "No. It is always a convex polyhedron. It need not be bounded, and the optimum need not exist."}
+    ];
+
+    let fcIdx = 0;
+    const fcFront = document.getElementById("fcFront");
+    const fcBack = document.getElementById("fcBack");
+    const fcMeta = document.getElementById("fcMeta");
+    function renderCard() {
+      fcMeta.textContent = `Card ${fcIdx + 1} / ${flashcards.length}`;
+      fcFront.textContent = flashcards[fcIdx].q;
+      fcBack.textContent = flashcards[fcIdx].a;
+    }
+    renderCard();
+    document.getElementById("showAnswer").onclick = () => fcBack.classList.toggle("hidden");
+    document.getElementById("prevCard").onclick = () => { fcIdx = (fcIdx - 1 + flashcards.length) % flashcards.length; fcBack.classList.add("hidden"); renderCard(); };
+    document.getElementById("nextCard").onclick = () => { fcIdx = (fcIdx + 1) % flashcards.length; fcBack.classList.add("hidden"); renderCard(); };
+    document.getElementById("shuffleCards").onclick = () => {
+      for (let i = flashcards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [flashcards[i], flashcards[j]] = [flashcards[j], flashcards[i]];
+      }
+      fcIdx = 0;
+      fcBack.classList.add("hidden");
+      renderCard();
+    };
+
+    const bank = [
+      {q:"Which constraint is not linear?", opts:["3x + 2y <= 7","x + y = 4","x + yz <= 5","2x - y >= 1"], ans:2, exp:"A product of two variables is quadratic, not linear. Sums and constant multiples are fine."},
+      {q:"Max primal, and constraint i is an equality. The dual variable y_i is:", opts:["at least 0","at most 0","unrestricted","either, depending on the objective"], ans:2, exp:"An equality constraint produces a free dual variable, in either direction."},
+      {q:"Adding one constraint to a maximisation problem can do what to the optimal value?", opts:["Only increase it","Leave it the same or decrease it","Always make it infeasible","Always change the optimum"], ans:1, exp:"The feasible region shrinks or stays. A max optimum cannot rise."},
+      {q:"x and y binary. 'Exactly one is selected' is:", opts:["x + y <= 1","x + y = 1","x + y >= 1","x = y"], ans:1, exp:"Sum equal to 1 forces one 1 and one 0."},
+      {q:"x and y binary. 'If x is selected then y is selected' is:", opts:["x + y <= 1","y <= x","x <= y","x + y = 0"], ans:2, exp:"If x is 1 then y must be 1. y may still be 1 when x is 0."},
+      {q:"Intersection of two convex sets is:", opts:["always convex","convex only if both are bounded","always non-convex","convex only for polygons"], ans:0, exp:"A line segment in both sets stays in both, so it stays in the intersection. Unions need not be convex."},
+      {q:"For a minimisation ILP with LP relaxation and the dual of that LP, which chain is the right one when all three optima exist?", opts:["z_ILP <= z_LP <= z_dual","z_dual = z_LP <= z_ILP","z_dual <= z_ILP <= z_LP","z_LP <= z_dual <= z_ILP"], ans:1, exp:"Strong duality gives z_dual = z_LP. The relaxation is a lower bound on the integer minimum."},
+      {q:"A feasible solution of an ILP is always:", opts:["optimal for the LP relaxation","feasible for the LP relaxation","a vertex of the LP","infeasible for the dual"], ans:1, exp:"Integers satisfy the linear inequalities. The converse is false."},
+      {q:"Simplex reports unbounded when:", opts:["a basic variable is zero","the pivot column has no positive coefficient","the objective row is all zero","phase 1 ends at zero"], ans:1, exp:"No positive ratio means you can drive the entering variable up forever and the objective keeps improving."},
+      {q:"Phase 1 ends with a positive artificial sum. The LP is:", opts:["optimal","unbounded","infeasible","degenerate but feasible"], ans:2, exp:"A positive minimum means every solution needs some artificial variable, so there is no feasible solution in the original variables."},
+      {q:"Inside the allowable range for a right-hand side, which stays the same?", opts:["The basis","The basic values","The objective value","All three"], ans:0, exp:"The basis is unchanged. x_B = B^{-1}b and the objective both move with b."},
+      {q:"Inside the allowable range for an objective coefficient, which changes?", opts:["The basis","The basic values","The objective value","The signs of the slacks"], ans:2, exp:"The same basis stays optimal and x_B does not use the objective row. The cost of that point does change."},
+      {q:"Newton's method is fast near a solution because it:", opts:["uses no derivatives","uses curvature, so the step fits a local quadratic","uses less memory than gradient descent","is stable when the Hessian is singular"], ans:1, exp:"A near-zero second derivative does the opposite: the Newton step blows up."},
+      {q:"Dying ReLU: z < 0 on every sample in the batch. The gradient of the loss w.r.t. that neuron's weights is:", opts:["the input vector x","the all-ones vector","the zero vector","undefined and left as is"], ans:2, exp:"The ReLU derivative is 0 for z < 0, so the chain rule kills the gradient. Gradient descent and ADAM then make a zero step."},
+      {q:"The 2-approximation rounding for vertex cover selects vertices with:", opts:["x* > 0","x* = 1","x* >= 1/2","x* < 1/2"], ans:2, exp:"Each edge has an endpoint at least 1/2, and paying 1 instead of at least 1/2 at most doubles the LP cost."},
+      {q:"Plain randomised rounding for set cover, probability equal to x*_LP, fails feasibility because:", opts:["the LP is not a lower bound","an element stays uncovered with probability up to about 1/e","the cost becomes infinite","sets are no longer independent"], ans:1, exp:"Boosting by log n, or repeating log n rounds, is what drives that probability down. The expected cost scales by the same factor."},
+      {q:"A c-approximation for a minimisation problem returns a feasible S with:", opts:["cost(S) <= c * OPT, c >= 1","cost(S) >= c * OPT","cost(S) = OPT / c and c < 1","S optimal whenever c is finite"], ans:0, exp:"For a maximisation problem the ratio is written the other way: OPT / cost(S) <= c, or cost(S) >= OPT / c."},
+      {q:"With mutation rate 0, a genetic algorithm can fail because:", opts:["crossover becomes random search","no new allele can appear if it is missing from the whole population","selection ignores fitness","the objective is no longer defined"], ans:1, exp:"Crossover only rearranges what is already in the population. Mutation is what can restore a lost bit."},
+      {q:"Simulated annealing accepts a worse neighbour:", opts:["always, until the end","with probability that falls as the temperature falls","only if the population votes for it","never, that is mutation's job"], ans:1, exp:"High temperature explores. Low temperature almost only accepts improvements. The cooling schedule is the whole trade-off."},
+      {q:"LP is NP-hard. ILP is NP-hard. Which is right?", opts:["Both","Neither","LP no, ILP yes","LP yes, ILP no"], ans:2, exp:"Linear programming is solvable in polynomial time. Integer linear programming is NP-hard."},
+      {q:"Local search, as used by simplex, moves between:", opts:["any two feasible points","adjacent basic feasible solutions, by one pivot","only interior points","dual multipliers"], ans:1, exp:"The neighbourhood of a basis is the set of bases you reach by swapping one variable. That is why simplex is a local search on vertices."},
+      {q:"Gradient descent oscillates and ADAM does not, on the same loss. The likely reason is:", opts:["ADAM changed the loss into a linear function","the gradient-descent step is too small","ADAM damps the zigzag with momentum and per-coordinate scaling","ADAM uses the Hessian"], ans:2, exp:"A step that is too small crawls. Wild oscillation means the shared step size is too large on the steep coordinate. ADAM is still first-order."}
+    ];
+
+    let current = [];
+    let score = 0;
+    let answered = 0;
+    const quizBox = document.getElementById("quizBox");
+    const quizScore = document.getElementById("quizScore");
+
+    function sampleQuestions(n = 10) {
+      const arr = [...bank];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr.slice(0, n);
+    }
+
+    function renderQuiz() {
+      quizBox.innerHTML = "";
+      current.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "q";
+        div.innerHTML = `<div><strong>Q${idx+1}.</strong> ${item.q}</div>`;
+        item.opts.forEach((opt, oi) => {
+          const b = document.createElement("button");
+          b.className = "btn opt";
+          b.textContent = `${String.fromCharCode(65+oi)}. ${opt}`;
+          b.onclick = () => handleAnswer(div, item, oi, b);
+          div.appendChild(b);
+        });
+        quizBox.appendChild(div);
+      });
+      quizScore.textContent = "Score: 0 / 0";
+    }
+
+    function handleAnswer(container, item, oi, btn) {
+      if (container.dataset.answered === "1") return;
+      container.dataset.answered = "1";
+      const buttons = container.querySelectorAll("button");
+      buttons.forEach(b => b.disabled = true);
+      const ok = oi === item.ans;
+      answered += 1;
+      if (ok) {
+        score += 1;
+        btn.classList.add("good");
+      } else {
+        btn.classList.add("bad");
+        buttons[item.ans].classList.add("good");
+      }
+      const feedback = document.createElement("div");
+      feedback.style.marginTop = "8px";
+      feedback.className = ok ? "ok" : "badtxt";
+      feedback.textContent = (ok ? "Correct. " : "Not quite. ") + item.exp;
+      container.appendChild(feedback);
+      quizScore.textContent = `Score: ${score} / ${answered}`;
+    }
+
+    function resetQuiz() {
+      current = sampleQuestions(10);
+      score = 0;
+      answered = 0;
+      renderQuiz();
+    }
+    document.getElementById("newQuiz").onclick = resetQuiz;
+    resetQuiz();
+  </script>
+</body>
+</html>

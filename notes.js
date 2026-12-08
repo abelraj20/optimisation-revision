@@ -1,0 +1,614 @@
+window.WEEK_NOTES = [
+{
+id: "w1",
+label: "Week 1",
+title: "What optimisation is",
+source: "Lectures 1 and 2. Why the module exists, and the three pieces of every model.",
+html: `
+<div class="callout"><b>Focus:</b> an optimisation model is an objective, decision variables, and constraints. The rest of the module is what changes when those pieces are linear, integer, or convex.</div>
+
+<h3>The problem</h3>
+<p>You choose values for the decisions so that a cost is as small as possible, or a utility is as large as possible, and every restriction is satisfied.</p>
+$$\\min f(x) \\quad \\text{subject to} \\quad h(x)=0,\\; g(x)\\le 0$$
+<div class="formula-box">
+<ul>
+<li>$f$ is the objective. Maximising $f$ is the same problem as minimising $-f$.</li>
+<li>$x$ is the vector of decision variables. These are the things you choose.</li>
+<li>$h(x)=0$ are equality constraints. $g(x)\\le 0$ are inequality constraints.</li>
+<li>A point that satisfies every constraint is feasible. The best feasible point is optimal.</li>
+</ul>
+<p><b>Example Q.</b> A phone is chosen by price and battery life. Which of those is the objective and which is a constraint if you say "cheapest phone that lasts at least 10 hours"?</p>
+<p><b>A.</b> Minimise price. Battery life $\\ge 10$ is a constraint. Swap them and you have a different problem: maximise battery life subject to a budget.</p>
+</div>
+
+<h3>What can vary</h3>
+<table>
+<tr><th>Choice</th><th>Examples in this module</th></tr>
+<tr><td>Variables</td><td>continuous (hours, kilograms) or discrete (binary select, integer counts)</td></tr>
+<tr><td>Objective and constraints</td><td>linear, convex, or neither</td></tr>
+<tr><td>What you can promise</td><td>an optimum (LP, convex), a bound (relaxation, dual), or a near-optimum (approximation)</td></tr>
+</table>
+<div class="formula-box">
+<p><b>Example Q.</b> "Use at most 40 hours" and "open this depot or not". Which variable is continuous and which is discrete?</p>
+<p><b>A.</b> Hours can be continuous. Opening a depot is binary. Mixing them is an integer linear programme if the rest of the model is linear.</p>
+</div>
+
+<h3>Topics, in the order the lectures use them</h3>
+<ul>
+<li><b>Linear programming.</b> Linear objective, linear constraints, continuous variables.</li>
+<li><b>Integer linear programming.</b> The same, with some variables forced to integers or to $\\{0,1\\}$.</li>
+<li><b>Convex optimisation.</b> Convex objective, convex feasible set. A local minimum is global. This is where gradient descent, momentum, ADAM and Newton sit, and it is why machine learning training is an optimisation problem.</li>
+<li><b>Metaheuristics.</b> Simulated annealing, genetic algorithms. No optimality guarantee. You design a representation, a cost, and a move.</li>
+<li><b>Approximation algorithms.</b> Polynomial time, and a proof that the cost is within a factor of the optimum.</li>
+<li><b>Constraint programming</b> is on the syllabus if time allows. The exam contrast is: ILP searches with a linear relaxation and bounds, CP searches by propagating richer constraints such as "all different".</li>
+</ul>
+
+<h3>Modelling is iterative</h3>
+<p>A model that drops a real restriction produces an "optimum" that nobody can use. A model that copies every detail can be too hard to solve. Constraints are often discovered after you show someone a solution. That is a normal part of modelling, not a failure of the solver.</p>
+<div class="formula-box">
+<p><b>Example Q.</b> A roster puts the same student on two stands at 12:00. What was wrong with the model, the solver, or the data?</p>
+<p><b>A.</b> The model. The missing constraint is "at most one stand at a time". The solver did what it was asked.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Supervised learning minimises training error. In the language of this week, what are $x$ and $f$?</p>
+<p><b>A.</b> $x$ is the model parameters (weights). $f$ is the loss on the training set. Constraints are often absent, or they are a penalty such as "do not move too far from the current model".</p>
+</div>
+
+<h3>Exam cues</h3>
+<ul>
+<li>If a question says "formulate", the marks are for the variables, the objective and the constraints, not for a numerical answer.</li>
+<li>Say what each variable means in the story of the question. "Let $x_1$ be the number of hours of exam preparation" earns the definition marks. Writing $x_1$ with no meaning does not.</li>
+</ul>`
+},
+{
+id: "w2",
+label: "Week 2",
+title: "Modelling linear programmes",
+source: "Lecture 3. Diet problem, product mix, and the habit of writing variables before inequalities.",
+html: `
+<div class="callout"><b>Focus:</b> turn a paragraph into $\\max c^\\top x$ subject to $Ax \\le b$, $x\\ge 0$. Every number in the story has to land in the objective or in exactly one constraint.</div>
+
+<h3>The three questions</h3>
+<ol>
+<li>What do you choose? Those are the decision variables, with units.</li>
+<li>What are you pushing up or down? That is the objective, as a weighted sum of the variables.</li>
+<li>What must not be broken? Each rule is one linear constraint.</li>
+</ol>
+<div class="formula-box">
+<p><b>Example Q.</b> Regular staplers take 2 hours of assembly and 1 hour of finishing. Heavy-duty staplers take 3 hours of assembly and 2 hours of finishing. There are 100 assembly hours and 80 finishing hours. Profit is 5 per regular and 8 per heavy-duty. Write the LP.</p>
+<p><b>A.</b> Let $R$ be the number of regular staplers and $H$ the number of heavy-duty staplers.</p>
+<p>Maximise $5R+8H$.</p>
+<p>Assembly: $2R+3H \\le 100$. Finishing: $R+2H \\le 80$. $R,H \\ge 0$.</p>
+<p>If the question does not say the counts must be whole numbers, leave them continuous. Adding integers without being asked turns it into an ILP and changes the method.</p>
+</div>
+
+<h3>Diet problem</h3>
+<p>Foods $j=1,\\ldots,n$ cost $c_j$ per unit and contain $a_{ij}$ of nutrient $i$. You need at least $b_i$ of nutrient $i$. Let $x_j$ be the amount of food $j$.</p>
+$$\\min \\sum_j c_j x_j \\quad \\text{s.t.} \\quad \\sum_j a_{ij} x_j \\ge b_i \\;(i=1,\\ldots,m),\\; x_j \\ge 0$$
+<div class="formula-box">
+<p><b>Example Q.</b> Food 1 costs 20 per kilo and food 2 costs 8. Nutrient minimums are 24, 12 and 1. Food 1 contains 3, 2, 0 of the three nutrients per kilo and food 2 contains 1, 2, 1. Write the LP. Do not solve it.</p>
+<p><b>A.</b> Minimise $20x_1+8x_2$ subject to $3x_1+x_2 \\ge 24$, $2x_1+2x_2 \\ge 12$, $x_2 \\ge 1$, and $x_1,x_2 \\ge 0$. The third nutrient only appears in food 2, so that row collapses to $x_2 \\ge 1$.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Same diet, but you want as much vitamin A as possible and you have upper limits on fat and carbohydrate instead of a cost. What changes?</p>
+<p><b>A.</b> The objective becomes the vitamin row, and it is a maximisation. Fat and carbohydrate become $\\le$ constraints. The variables are still "how much of each food". This is the shape of the Spring 2024/25 diet question.</p>
+</div>
+
+<h3>Reading a story without double counting</h3>
+<div class="formula-box">
+<p><b>Example Q.</b> A student has 12 hours. Slides take 1 hour and give 2 points. A past paper takes 2 hours and gives 5 points. Only 4 past papers exist. Maximise the point gain.</p>
+<p><b>A.</b> Let $x_1$ be the number of slide decks and $x_2$ the number of papers. Maximise $2x_1+5x_2$ subject to $x_1+2x_2 \\le 12$, $x_2 \\le 4$, $x_1,x_2 \\ge 0$.</p>
+<p>The "4 papers" limit is its own constraint. It is not part of the time row.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Exam prep gives 4 points per hour and uses 3 caffeine units. Project writing gives 3 points per hour and uses 1 caffeine unit. At most 40 hours and 90 caffeine units. At least 8 hours must go to the project. Write the LP only.</p>
+<p><b>A.</b> Let $x_1$ be exam-prep hours and $x_2$ project hours. Maximise $4x_1+3x_2$ subject to $x_1+x_2 \\le 40$, $3x_1+x_2 \\le 90$, $x_2 \\ge 8$, $x_1,x_2 \\ge 0$.</p>
+<p>The minimum on $x_2$ means $(0,0)$ is not feasible. That is why this LP needs phase 1 of simplex, which is week 6.</p>
+</div>
+
+<h3>Checks before you stop</h3>
+<ul>
+<li>Units match inside each row. Do not add hours to kilograms.</li>
+<li>$\\le$ is a limit on a resource you consume. $\\ge$ is a requirement you must meet. Getting this backwards is the usual modelling error.</li>
+<li>Non-negativity is a constraint. Write it.</li>
+<li>If the question says "explain what the variables mean", that sentence is marked on its own.</li>
+</ul>`
+},
+{
+id: "w3",
+label: "Week 3",
+title: "Neighbourhoods, local and global",
+source: "Lecture 4. Papadimitriou and Steiglitz style. This is the language simplex, annealing and genetic algorithms all share.",
+html: `
+<div class="callout"><b>Focus:</b> a neighbourhood says which solutions you are allowed to step to. A local optimum is the best point in its neighbourhood. A global optimum is the best feasible point anywhere.</div>
+
+<h3>Formal view</h3>
+<p>An instance is a pair $(F, c)$: a feasible set $F$ and a cost $c$. A neighbourhood is a function $N$ that assigns to each $x \\in F$ a set $N(x) \\subseteq F$ of nearby solutions.</p>
+<ul>
+<li>$x$ is a local minimum if $c(x) \\le c(y)$ for every $y \\in N(x)$.</li>
+<li>$x$ is a global minimum if $c(x) \\le c(y)$ for every $y \\in F$.</li>
+</ul>
+<div class="formula-box">
+<p><b>Example Q.</b> Local search starts at a feasible point and repeatedly moves to a neighbour with better cost, and stops when no neighbour is better. What has it found, and what has it not promised?</p>
+<p><b>A.</b> A local optimum for that neighbourhood. It has not promised a global optimum, unless every local optimum is global. Convex problems have that property. A general integer problem does not.</p>
+</div>
+
+<h3>TSP as the running example</h3>
+<p>A tour is a cycle through every city once. A typical neighbourhood is 2-opt: delete two edges and reconnect the two paths the other way. The search only looks at tours one 2-opt move away.</p>
+<div class="formula-box">
+<p><b>Example Q.</b> Is simplex a local search method? If it is, what is the neighbourhood?</p>
+<p><b>A.</b> Yes. The feasible points it moves between are basic feasible solutions, the vertices of the polyhedron. The neighbourhood of a basis is the set of bases obtained by one pivot: one variable enters and one variable leaves. On a linear objective this local search does reach a global optimum, because of the geometry in weeks 4 and 5, not because local search always does.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Simulated annealing uses the same neighbourhood idea. What does it add that plain local search refuses to do?</p>
+<p><b>A.</b> It sometimes steps to a worse neighbour. The probability of accepting a worse move falls as the temperature falls. That is how it tries to leave a local optimum. There is still no guarantee it finds the global one.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Nearest-neighbour for TSP: start at a city, repeatedly visit the closest unvisited city, then return. Is this local search, and does it approximate the optimum within a fixed factor on every instance?</p>
+<p><b>A.</b> It is a construction heuristic, not a local search. It builds one tour and stops. It has no constant-factor guarantee on general TSP. A guarantee of that kind is an approximation algorithm, which is week 12.</p>
+</div>
+
+<h3>Exam cues</h3>
+<ul>
+<li>"Design a simulated annealing heuristic" means: representation, energy (cost), neighbourhood. One concrete move is enough.</li>
+<li>Say whether the move can break a hard constraint. If it can, the energy needs a large penalty, not a silent rejection, unless you deliberately only generate feasible neighbours.</li>
+</ul>`
+},
+{
+id: "w4",
+label: "Week 4",
+title: "Geometry of linear programmes",
+source: "Lecture 5. Polyhedra, vertices, and why the search can ignore the interior.",
+html: `
+<div class="callout"><b>Focus:</b> the feasible region of an LP is a convex polyhedron. If an optimum exists, at least one optimum is a vertex.</div>
+
+<h3>Half-spaces and polyhedra</h3>
+<p>One linear inequality is a half-space. A half-space is convex: the segment between two feasible points stays feasible. An intersection of convex sets is convex, so the feasible region $\{x \\mid Ax \\le b,\\; x \\ge 0\\}$ is a convex polyhedron.</p>
+<div class="formula-box">
+<p><b>Example Q.</b> Which of these are always true of an LP feasible region? (i) It is convex. (ii) It is bounded. (iii) The optimum, if it exists, is the centroid. (iv) If an optimum exists, a vertex is optimal.</p>
+<p><b>A.</b> (i) and (iv). It need not be bounded, so a feasible LP need not have an optimum. The centroid of a triangle is not in general optimal. The level line of a linear objective last touches the region at a vertex, or along a whole face, and a face always has a vertex.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Is the union of two convex sets convex? Is a slab $\\{x \\mid \\alpha \\le a^\\top x \\le \\beta\\}$ convex? Is the union of two rectangles convex?</p>
+<p><b>A.</b> The union need not be: two disjoint disks, and the midpoint of a segment between them, are a counterexample. A slab is the intersection of two half-spaces, so it is convex. A rectangle is a slab in each coordinate, so it is convex. The union of two rectangles need not be.</p>
+</div>
+
+<h3>Vertices and basic solutions</h3>
+<p>In $n$ variables a vertex is a feasible point at which $n$ inequality constraints are tight, and those $n$ constraint normals are linearly independent. The slack (or surplus) form makes the same idea algebraic: choose $n$ basic variables, set the others to zero, and solve. If that solution is non-negative, it is a basic feasible solution, and it is a vertex.</p>
+<div class="formula-box">
+<p><b>Example Q.</b> In 2 variables, why do you only need to check corner points of the shaded region?</p>
+<p><b>A.</b> A linear function on a convex polygon attains its maximum at a vertex. An edge can be entirely optimal if the objective is parallel to that edge, but then both endpoints are optimal too, so checking vertices still finds the optimal value.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Give a feasible LP with no optimal solution.</p>
+<p><b>A.</b> Maximise $x_1$ subject to $x_1 \\ge 0$. The region is the non-negative ray. It is convex and unbounded, and the objective has no finite maximum.</p>
+</div>
+
+<h3>Convex functions, one definition you will reuse</h3>
+<p>A set $C$ is convex if for all $x,y \\in C$ and all $\\lambda \\in [0,1]$, the point $\\lambda x + (1-\\lambda)y$ is in $C$. A function $f$ is convex if its epigraph is convex, or equivalently if $f(\\lambda x+(1-\\lambda)y) \\le \\lambda f(x)+(1-\\lambda)f(y)$.</p>
+<p>An optimisation problem is convex when you minimise a convex function over a convex set. Then any local minimum is a global minimum.</p>
+<div class="formula-box">
+<p><b>Example Q.</b> Give one convex problem and one that is not.</p>
+<p><b>A.</b> Convex: minimise $x^2$ over $\\mathbb{R}$, or any LP. Not convex: minimise $-x^2$ over $[-1,1]$ (the maximum of a convex function, equivalently a concave objective), or any ILP whose feasible set is a discrete cloud of points. A set of isolated points is not convex, because the segment between two feasible integers usually leaves the set.</p>
+</div>`
+},
+{
+id: "w5",
+label: "Week 5",
+title: "The graphical method",
+source: "Lecture 6. Two variables only. This is the picture simplex is walking around.",
+html: `
+<div class="callout"><b>Focus:</b> draw each constraint, keep the correct side, evaluate the objective at the vertices. Know the three endings: one optimum, a whole edge of optima, or unbounded.</div>
+
+<h3>Steps</h3>
+<ol>
+<li>Treat each inequality as a line. The line itself is the boundary.</li>
+<li>Pick a test point (the origin, if it is not on the line) to see which side is feasible.</li>
+<li>The feasible region is the intersection of those half-planes, including $x_1 \\ge 0$, $x_2 \\ge 0$ unless the problem says otherwise.</li>
+<li>Find the corners by solving each pair of tight constraints.</li>
+<li>Evaluate the objective at each corner. For a maximisation, take the largest value.</li>
+</ol>
+<div class="formula-box">
+<p><b>Example Q.</b> Maximise $x_1+x_2$ subject to $x_1+2x_2 \\le 4$, $2x_1+x_2 \\le 5$, $x_1,x_2 \\ge 0$. Solve graphically.</p>
+<p><b>A.</b> Vertices: $(0,0)$ value 0, $(0,2)$ value 2, $(2.5,0)$ value 2.5, and the intersection $x_1+2x_2=4$, $2x_1+x_2=5$, which is $x_1=2$, $x_2=1$, value 3. Optimum is $(2,1)$ with value 3.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Maximise $x_1+2x_2$ subject to $x_1+2x_2 \\le 4$, $x_1,x_2 \\ge 0$. What is different?</p>
+<p><b>A.</b> The objective is parallel to the constraint. Every point on the segment from $(0,2)$ to $(4,0)$ has value 4. There are infinitely many optima, and both endpoints are basic optima. Simplex will return one of the endpoints, depending on the pivot rule.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Maximise $x_1+x_2$ subject to $x_1-x_2 \\le 1$, $x_1,x_2 \\ge 0$. What does the picture show, and what will simplex say?</p>
+<p><b>A.</b> The region is unbounded in the direction $(1,1)$, and the objective increases that way. There is no optimal solution. In simplex the entering column will have no positive entry, which is the algebraic version of "the edge never hits another constraint".</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Maximise $3x_1+4x_2$ subject to $x_1+2x_2 \\le 4$, $2x_1+x_2 \\le 6$, $x_1+x_2 \\ge 5$, $x \\ge 0$. Infeasible, unbounded, or optimal? Do it without a full solve.</p>
+<p><b>A.</b> Infeasible. $x_1+x_2 \\ge 5$ and $x_2 \\ge 0$ give $x_1+2x_2 = (x_1+x_2)+x_2 \\ge 5$, which contradicts $x_1+2x_2 \\le 4$.</p>
+</div>
+
+<h3>Exam cues</h3>
+<ul>
+<li>On paper, a two-variable LP can be finished graphically even if the question later asks for simplex. Use the picture to check the tableau.</li>
+<li>State the optimal point and the optimal value, and say which constraints are tight. Tight constraints are the ones with zero slack.</li>
+</ul>`
+},
+{
+id: "w6",
+label: "Week 6",
+title: "The simplex method",
+source: "Lecture 8. Tableaus, phase 1, degeneracy, and what the exam means by 'show the workings'.",
+html: `
+<div class="callout"><b>Focus:</b> one basis per tableau. For a maximisation, the pivot column is the most negative coefficient in the objective row. The pivot row is the smallest non-negative ratio of right-hand side to pivot-column entry. Stop when the objective row has no negative coefficient.</div>
+
+<h3>Setup for $\\le$ constraints</h3>
+<p>Maximise $c^\\top x$ subject to $Ax \\le b$, $x \\ge 0$, with $b \\ge 0$. Add a slack $s_i \\ge 0$ to each row so that $Ax+s=b$. The slacks are a ready-made feasible basis. The objective row is written so that the constants on the left are the negatives of the original costs: you are looking at reduced costs.</p>
+<div class="formula-box">
+<p><b>Example Q.</b> Maximise $3x_1+2x_2$ subject to $4x_1+2x_2 \\le 5$, $x_1+x_2 \\le 2$, $x \\ge 0$. Run simplex. This is the diet question with vitamin A as the objective and upper limits on carbohydrate and fat.</p>
+<p><b>A.</b> Slacks $s_1,s_2$.</p>
+<p>Start. Rows $(x_1,x_2,s_1,s_2\\mid \\mathrm{RHS})$.</p>
+<p>$s_1: (4,\\,2,\\,1,\\,0\\mid 5)$, $s_2: (1,\\,1,\\,0,\\,1\\mid 2)$, $z: (-3,\\,-2,\\,0,\\,0\\mid 0)$.</p>
+<p>Enter $x_1$. Ratios $5/4$ and $2/1$. Pivot on $s_1$.</p>
+<p>After the pivot: $x_1: (1,\\,1/2,\\,1/4,\\,0\\mid 5/4)$, $s_2: (0,\\,1/2,\\,-1/4,\\,1\\mid 3/4)$, $z: (0,\\,-1/2,\\,3/4,\\,0\\mid 15/4)$.</p>
+<p>Enter $x_2$. Ratios $(5/4)/(1/2)=5/2$ and $(3/4)/(1/2)=3/2$. Pivot on $s_2$.</p>
+<p>Final: $x_1: (1,\\,0,\\,1/2,\\,-1\\mid 1/2)$, $x_2: (0,\\,1,\\,-1/2,\\,2\\mid 3/2)$, $z: (0,\\,0,\\,1/2,\\,1\\mid 9/2)$.</p>
+<p>Optimum: half a unit of food 1, $3/2$ units of food 2, vitamin A equal to $9/2$. Both resources are tight.</p>
+</div>
+
+<h3>Phase 1</h3>
+<p>If the origin is not feasible, slacks are not a feasible basis. Typical causes: a $\\ge$ constraint, or an equality. Subtract a surplus from a $\\ge$ row, then add an artificial variable to every row that still has no obvious basic variable. Maximise the negative of the sum of artificials (or minimise the sum). If the best value is 0, drop the artificial columns and start phase 2 from that basis. If the best value is negative (the sum of artificials is positive), the LP is infeasible.</p>
+<div class="formula-box">
+<p><b>Example Q.</b> Maximise $4x_1+3x_2$ subject to $x_1+x_2 \\le 40$, $3x_1+x_2 \\le 90$, $x_2 \\ge 8$, $x \\ge 0$. Find a feasible solution by phase 1 only.</p>
+<p><b>A.</b> $x_1+x_2+s_1=40$, $3x_1+x_2+s_2=90$, $x_2-s_3+a=8$. Phase 1 maximises $w=-a$.</p>
+<p>After pricing out $a$, the $w$ row wants $x_2$ to enter. Ratios 40, 90 and 8, so $a$ leaves.</p>
+<p>The new point is $x_1=0$, $x_2=8$, $s_1=32$, $s_2=82$, $s_3=0$, and $w=0$. Artificial value is 0, so this is feasible: 0 hours of exam prep and 8 hours of project writing. The question that asks only for a feasible solution stops here. Phase 2 would then maximise $4x_1+3x_2$ from this basis.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Maximise $x_1+3x_2$ subject to $2x_1-2x_2=1$, $x_1+x_2 \\ge 5$, $x \\ge 0$. Why is phase 1 required, and what feasible point does it produce?</p>
+<p><b>A.</b> $(0,0)$ fails both constraints. Put $2x_1-2x_2+a_1=1$ and $x_1+x_2-s+a_2=5$. Phase 1 drives $a_1=a_2=0$ and ends at $x_1=11/4$, $x_2=9/4$. Check: $2(11/4)-2(9/4)=1$ and $11/4+9/4=5$.</p>
+</div>
+
+<h3>Degeneracy, cycling, complexity</h3>
+<ul>
+<li>A basis is degenerate when a basic variable is zero. The ratio test can give 0, the objective does not change, and you have moved to another basis of the same vertex.</li>
+<li>With a careless pivot rule the tableau can cycle. Bland's rule (smallest index among eligible entering and leaving variables) or a lexicographic rule stops cycles. With such a rule, simplex terminates, because there are finitely many bases and a cycle is the only way to run forever.</li>
+<li>Termination is not the same as polynomial time. The worst case is exponential. LP is still solvable in polynomial time by other methods. Simplex is not a polynomial algorithm.</li>
+</ul>
+<div class="formula-box">
+<p><b>Example Q.</b> "Simplex always converges in polynomial time for any feasible LP." True or false, and which statement is the careful one?</p>
+<p><b>A.</b> False. With an anti-cycling rule it reaches an optimum in finitely many pivots, but the worst-case number of pivots is exponential. That is the correct option on the 2026 multiple-choice part.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> The entering column is $(0,\\,-2,\\,1)$ in three rows and the objective coefficient is negative. Is the LP unbounded?</p>
+<p><b>A.</b> Not yet. There is a positive entry (the third row), so a ratio exists and a pivot is possible. It is unbounded only when every entry in the entering column is $\\le 0$.</p>
+</div>`
+},
+{
+id: "w7",
+label: "Week 7",
+title: "Duality and sensitivity",
+source: "Lecture 10. Pottery example, the sign table, weak and strong duality, shadow prices.",
+html: `
+<div class="callout"><b>Focus:</b> the dual is the tightest bound you can build by weighting the primal constraints. Writing the dual is a mechanical translation. Interpreting infeasibility and sensitivity is the part that needs a sentence.</div>
+
+<h3>Where the dual comes from</h3>
+<p>Pottery: maximise $40x_1+50x_2$ subject to $x_1+2x_2 \\le 40$ (hours) and $4x_1+3x_2 \\le 120$ (clay). Take $y_1 \\ge 0$ times the first row and $y_2 \\ge 0$ times the second. If $y_1+4y_2 \\ge 40$ and $2y_1+3y_2 \\ge 50$, then every feasible $(x_1,x_2)$ has profit at most $40y_1+120y_2$. The cheapest such upper bound is the dual: minimise $40y_1+120y_2$ subject to those two inequalities, $y \\ge 0$.</p>
+<div class="formula-box">
+<p><b>Example Q.</b> In that story, what is $y_1$ at the optimum, in words?</p>
+<p><b>A.</b> The shadow price of an hour of labour: how much the optimal profit would move if you had one more hour, inside the range where the same basis stays optimal. The dual objective is in euro, so $y_1$ is in euro per hour.</p>
+</div>
+
+<h3>The translation table</h3>
+<p>This is the rule used in the 2026 worked dual. Primal minimisation, dual maximisation:</p>
+<table>
+<tr><th>Primal</th><th>Dual</th></tr>
+<tr><td>$\\ge$ constraint</td><td>variable $\\ge 0$</td></tr>
+<tr><td>$=$ constraint</td><td>variable free</td></tr>
+<tr><td>$\\le$ constraint</td><td>variable $\\le 0$</td></tr>
+<tr><td>variable $\\ge 0$</td><td>constraint $\\le$</td></tr>
+<tr><td>variable free</td><td>constraint $=$</td></tr>
+<tr><td>variable $\\le 0$</td><td>constraint $\\ge$</td></tr>
+</table>
+<p>Primal maximisation swaps max and min and flips every inequality. Equality and "free" do not flip.</p>
+<div class="formula-box">
+<p><b>Example Q.</b> Minimise $5x_1+8x_2$ subject to $3x_1+2x_2 \\ge 15$, $x_1+4x_2=20$, $x_1-x_2 \\le 5$, $x_1 \\ge 0$, $x_2$ free. Write the dual.</p>
+<p><b>A.</b> Maximise $15y_1+20y_2+5y_3$ subject to $3y_1+y_2+y_3 \\le 5$, $2y_1+4y_2-y_3=8$, with $y_1 \\ge 0$, $y_2$ free, $y_3 \\le 0$. This is the 2026 dual. $x_2$ free forces the second dual constraint to be an equality. The $\\le$ row in a minimisation forces $y_3 \\le 0$.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Maximise $6x_1+4x_2$ subject to $2x_1+4x_2 \\ge 12$, $x_1+x_2=7$, $x_1 \\le 4$, $x_2 \\le 5$, $x \\ge 0$. Write the dual.</p>
+<p><b>A.</b> Minimise $12y_1+7y_2+4y_3+5y_4$ subject to $2y_1+y_2+y_3 \\ge 6$ and $4y_1+y_2+y_4 \\ge 4$. Signs: $y_1 \\le 0$ (a $\\ge$ row in a maximisation), $y_2$ free, $y_3 \\ge 0$, $y_4 \\ge 0$.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Maximise $x_1+2x_2+3x_3$ subject to $3x_1+5x_2+4x_3=7$, $6x_1+x_2+2x_3 \\le 5$, $4x_1-3x_2-x_3 \\ge 10$, all $x_i \\ge 0$. Write the dual.</p>
+<p><b>A.</b> Minimise $7y_1+5y_2+10y_3$ subject to $3y_1+6y_2+4y_3 \\ge 1$, $5y_1+y_2-3y_3 \\ge 2$, $4y_1+2y_2-y_3 \\ge 3$, with $y_1$ free, $y_2 \\ge 0$, $y_3 \\le 0$.</p>
+</div>
+
+<h3>What the two problems say about each other</h3>
+<ul>
+<li><b>Weak duality.</b> For a maximisation primal, any feasible primal value is $\\le$ any feasible dual value. A feasible dual solution is a proof of an upper bound, even if you never solve the primal.</li>
+<li><b>Strong duality.</b> If both are feasible, both have optima and the optimal values are equal.</li>
+<li>If the dual is infeasible, the primal is infeasible or unbounded. It cannot be optimal, or the dual would be optimal too.</li>
+<li>If the primal has a feasible solution, the dual cannot be unbounded in the "wrong" direction: an unbounded dual would push the bound through every primal feasible value.</li>
+</ul>
+<div class="formula-box">
+<p><b>Example Q.</b> You know one feasible solution of a maximisation primal. Which can the dual be: optimal, infeasible, unbounded?</p>
+<p><b>A.</b> Optimal, if the primal is also bounded. Infeasible, if the primal is unbounded. Not unbounded: an unbounded minimisation dual would have feasible values below the known primal value, which weak duality forbids.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Give any LP whose dual is infeasible.</p>
+<p><b>A.</b> Maximise $x_1$ subject to $x_1 \\ge 0$. The primal is unbounded. The dual would need a constraint that says $0 \\ge 1$, because there is no primal row to build a positive coefficient for $x_1$. That dual constraint is impossible.</p>
+</div>
+
+<h3>Sensitivity</h3>
+<p>The allowable range is the set of changes that keep the current basis optimal.</p>
+<ul>
+<li>Change the right-hand side inside its range: the basis stays. The basic values $x_B=B^{-1}b$ change. The objective changes.</li>
+<li>Change an objective coefficient inside its range: the basis stays and the basic values stay. The objective value changes, because you are pricing the same point with new costs.</li>
+</ul>
+<div class="formula-box">
+<p><b>Example Q.</b> A maximisation ILP has optimal value $w^*$. Its LP relaxation has optimal value $v^*$. A feasible solution of the dual of that relaxation has value $y^*$. How do they order?</p>
+<p><b>A.</b> $w^* \\le v^* \\le y^*$. The integer optimum cannot beat the relaxation. Any feasible dual value is an upper bound on the relaxation. Equality throughout holds when the relaxation is integer and the dual solution is optimal, but the question only gives a feasible dual solution, so the second comparison is $\\le$.</p>
+</div>`
+},
+{
+id: "w8",
+label: "Week 8",
+title: "Formulating integer linear programmes",
+source: "Lectures 11 and 13. Binary logic, assignment, matching, independent set. This is the formulation half of the exam.",
+html: `
+<div class="callout"><b>Focus:</b> linear inequalities that force logical rules on $\\{0,1\\}$ variables. The inequalities have to be right for every 0/1 assignment, not just the one you have in mind.</div>
+
+<h3>Patterns worth being able to write cold</h3>
+<table>
+<tr><th>English</th><th>Constraint</th></tr>
+<tr><td>at most one of $x,y$</td><td>$x+y \\le 1$</td></tr>
+<tr><td>exactly one of $x,y$</td><td>$x+y = 1$</td></tr>
+<tr><td>at least one</td><td>$x+y \\ge 1$</td></tr>
+<tr><td>at least two of $x,y,z$</td><td>$x+y+z \\ge 2$</td></tr>
+<tr><td>if $x$ then $y$</td><td>$x \\le y$</td></tr>
+<tr><td>if $x$ then not $y$</td><td>$x+y \\le 1$</td></tr>
+<tr><td>if $x$ is off then $y$ is off</td><td>$y \\le x$</td></tr>
+<tr><td>$z$ only if $x$ and $y$</td><td>$z \\le x$, $z \\le y$</td></tr>
+<tr><td>if $x$ then neither $y$ nor $z$</td><td>$x+y \\le 1$, $x+z \\le 1$</td></tr>
+</table>
+<div class="formula-box">
+<p><b>Example Q.</b> Features use 50, 70, 60, 40, 80 hours and give value 80, 110, 95, 60, 130. You have 200 hours. Feature 3 only if feature 1 is chosen. At most one of features 4 and 5. Formulate.</p>
+<p><b>A.</b> $x_i \\in \\{0,1\\}$, equal to 1 if feature $i$ is built. Maximise $80x_1+110x_2+95x_3+60x_4+130x_5$. Hours: $50x_1+70x_2+60x_3+40x_4+80x_5 \\le 200$. Dependency: $x_3 \\le x_1$. Conflict: $x_4+x_5 \\le 1$. This is the 2026 formulation. Each of those three constraints is its own mark block.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Four patients, four rooms, value $v_{ij}$ for putting patient $i$ in room $j$. Every patient once, every room once, maximise total value.</p>
+<p><b>A.</b> $x_{ij} \\in \\{0,1\\}$. Maximise $\\sum_{i,j} v_{ij} x_{ij}$. For each patient $i$, $\\sum_j x_{ij}=1$. For each room $j$, $\\sum_i x_{ij}=1$. That is the assignment problem. Do not use $\\le$ here: "exactly one" is an equality. A $\\le$ would allow an empty room.</p>
+</div>
+
+<h3>Graphs</h3>
+<div class="formula-box">
+<p><b>Example Q.</b> Maximum matching. A matching is a set of edges with no two sharing a vertex. Write an ILP.</p>
+<p><b>A.</b> $x_e \\in \\{0,1\\}$ for each edge, 1 if the edge is taken. Maximise $\\sum_e x_e$. For each vertex $v$, $\\sum_{e \\ni v} x_e \\le 1$. The objective counts edges. The constraints are the definition of a matching. Nothing else is required: non-adjacent edges are already allowed.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Largest team, with an edge between any two people who refuse to work together. Write the ILP. The edges are the incompatible pairs, not the friendships.</p>
+<p><b>A.</b> $x_i \\in \\{0,1\\}$, 1 if person $i$ is on the team. Maximise $\\sum_i x_i$. For every edge $\\{i,j\\}$, $x_i+x_j \\le 1$. This is a maximum independent set. On the Spring 2024/25 figure, person 2 is incompatible with 1, 3, 5, 7, 8 and 10, so those six inequalities are part of the model, together with one inequality for every other edge in the figure.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> You need a cover of the edges: every edge must touch a chosen vertex, and you want as few vertices as possible. How does the ILP differ from the team ILP?</p>
+<p><b>A.</b> Minimise $\\sum_v x_v$ subject to $x_u+x_v \\ge 1$ for every edge, $x_v \\in \\{0,1\\}$. The inequality has flipped from "at most one" to "at least one", and the objective has flipped from max to min. Same variables, different problem. This is the vertex-cover ILP used for the rounding algorithm in week 12.</p>
+</div>
+
+<h3>Checks</h3>
+<ul>
+<li>Try the constraint on the four binary pairs. "If $x$ then $y$" must allow $(0,0)$, $(0,1)$ and $(1,1)$, and forbid $(1,0)$. If your inequality forbids $(0,1)$ you have written the converse by mistake.</li>
+<li>Write the domain. $x_i \\in \\{0,1\\}$ is a constraint, and it is worth marks.</li>
+<li>A sum of binaries is linear. A product $x_i x_j$ is not. Do not multiply variables. Encode "both" with the inequalities above.</li>
+</ul>`
+},
+{
+id: "w9",
+label: "Week 9",
+title: "Solving integer programmes",
+source: "Lecture 12. LP relaxation, the four facts that keep appearing as tick-boxes, branch and bound.",
+html: `
+<div class="callout"><b>Focus:</b> solve the LP you get by forgetting the integers. That solution bounds the ILP, and it tells you when to branch. You are more likely to be asked the relationships than to run a full tree by hand.</div>
+
+<h3>Relaxation facts</h3>
+<p>For a minimisation problem, write $z_{ILP}$ for the integer optimum, $z_{LP}$ for the relaxation optimum, and $z_{D}$ for the dual of the relaxation.</p>
+<ul>
+<li>Every ILP-feasible point is LP-feasible. The converse is false.</li>
+<li>If the LP is infeasible, the ILP is infeasible.</li>
+<li>If the LP optimum is integer, it is optimal for the ILP.</li>
+<li>$z_{D} = z_{LP} \\le z_{ILP}$ when the LP has an optimum. The relaxation is optimistic for a minimisation.</li>
+<li>For a maximisation the relaxation is an upper bound: $z_{ILP} \\le z_{LP}$.</li>
+<li>The ILP can be infeasible while the LP is feasible, and even while the LP is unbounded. Equalities with a fractional right-hand side are the usual example: $x_1-2x_2 = 1/2$, $x \\ge 0$ is unbounded over the reals and impossible over the integers.</li>
+</ul>
+<div class="formula-box">
+<p><b>Example Q.</b> Which are true? (a) An integer LP optimum is an ILP optimum. (b) LP feasible implies ILP feasible. (c) ILP feasible implies LP feasible. (d) The ILP can be infeasible while the LP is unbounded.</p>
+<p><b>A.</b> (a), (c), (d). (b) is the one that fails: $x=1/2$ can be the only LP solution of $x \\le 1/2$, $x \\ge 1/2$.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> You add one extra constraint to a maximisation ILP. What happens to the optimal value, and what happens to feasible solutions of the new problem?</p>
+<p><b>A.</b> The new optimal value is less than or equal to the old one. Any point that is feasible after the extra constraint was already feasible before it. If the old optimum happens to satisfy the new constraint, it is still optimal.</p>
+</div>
+
+<h3>Branch and bound, the three words</h3>
+<ol>
+<li><b>Bound.</b> Solve the LP relaxation. For a minimisation, that value is a lower bound on this branch. If you already have an integer solution as good as this bound, the branch cannot win.</li>
+<li><b>Branch.</b> If a variable that should be integer is fractional, say $x_j = 3.4$, split into $x_j \\le 3$ and $x_j \\ge 4$. Those are two new LPs.</li>
+<li><b>Fathom</b> a node when its LP is infeasible, or its bound cannot beat the best integer solution found so far, or its LP solution is already integer (then you may update the incumbent).</li>
+</ol>
+<div class="formula-box">
+<p><b>Example Q.</b> Minimisation. The best integer solution so far has cost 10. A node has LP cost 7.2 with $x_1=2.4$. Do you fathom it?</p>
+<p><b>A.</b> No. 7.2 is better than 10, so this branch might still contain an integer point better than 10. Branch on $x_1 \\le 2$ and $x_1 \\ge 3$. If instead the LP cost had been 10.4, you would fathom: every integer point in that branch costs at least 10.4, which cannot beat 10.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Why does branch and bound finish with a proven optimum, while simulated annealing does not?</p>
+<p><b>A.</b> Every integer solution lives in some leaf, and a fathomed node is a proof that nothing inside it is better than the incumbent. When every node is fathomed, the incumbent is optimal. Annealing only samples neighbours. Stopping it does not prove that a better point is absent.</p>
+</div>`
+},
+{
+id: "w10",
+label: "Week 10",
+title: "Convex problems and gradient descent",
+source: "Lectures 14 and 15. Why convexity matters, and the failure modes of a fixed step size.",
+html: `
+<div class="callout"><b>Focus:</b> convex means a local minimum is global, so a downhill method is enough. Gradient descent is that method with one shared step size. Most exam sentences are about when that step size is a bad compromise.</div>
+
+<h3>The definition you can use in a sentence</h3>
+<p>Minimise a convex $f$ over a convex set. The segment between two feasible points stays feasible, and the function along that segment lies under the chord. A point where no feasible descent direction exists is a global minimum. Non-convex losses in machine learning do not have this promise. Gradient descent, ADAM and quasi-Newton are still used on them. You should say that plainly if a tick-box offers it.</p>
+<div class="formula-box">
+<p><b>Example Q.</b> Which statements are fair? (i) Started near a solution, Newton converges quickly. (ii) In descent methods the search direction hardly matters. (iii) Gradient descent and ADAM are used on machine learning losses that are not convex. (iv) The secant method approximates the second derivative in one variable.</p>
+<p><b>A.</b> (i), (iii), (iv). (ii) is false. Steepest descent, a Newton direction and a coordinate direction are different algorithms. On a thin valley the steepest-descent direction is what causes the zigzag.</p>
+</div>
+
+<h3>Gradient descent</h3>
+$$x^{(k+1)} = x^{(k)} - \\alpha \\nabla f(x^{(k)})$$
+<ul>
+<li>Too small $\\alpha$: you move the right way and run out of iterations.</li>
+<li>Too large $\\alpha$: the loss oscillates or diverges.</li>
+<li>Ill-conditioned $f$: the curvature is very different in different directions (a long thin valley, condition number in the hundreds or thousands). One $\\alpha$ cannot suit both directions. The steep direction forces $\\alpha$ down, and the flat direction barely moves.</li>
+<li>The same $\\alpha$ is used for every coordinate. That is the contrast with ADAM.</li>
+</ul>
+<div class="formula-box">
+<p><b>Example Q.</b> $f(x,y)=0.01 x^2 + 10 y^2$. The gradient is $(0.02x,\\, 20y)$. Why is a shared learning rate uncomfortable here?</p>
+<p><b>A.</b> The $y$ curvature is 1000 times the $x$ curvature. A step that is stable in $y$ is tiny in $x$, so $x$ crawls toward 0. A step that would finish $x$ quickly overshoots in $y$ and the iterates bounce across the valley.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> The loss oscillates and does not fall. Someone suggests "the learning rate is too small, so it vibrates in place". What is wrong with that diagnosis?</p>
+<p><b>A.</b> A rate that is too small makes a smooth, slow decrease, not a wild oscillation. Oscillation means the step is too long on at least one coordinate. ADAM can still converge on the same loss because momentum damps the bounce and the second-moment term shortens the step on the high-variance coordinate.</p>
+</div>
+
+<h3>ReLU, because it has been examined</h3>
+<p>$\\sigma(z)=\\max(0,z)$, with derivative 1 for $z&gt;0$ and 0 for $z&lt;0$. If $z=w^\\top x+b$ is negative on every sample in the batch, then $\\partial L/\\partial w = 0$ and $\\partial L/\\partial b = 0$. Gradient descent adds nothing. ADAM's moment estimates see a zero gradient, so they do not move $w$ or $b$ either. The neuron stays dead.</p>
+<div class="formula-box">
+<p><b>Example Q.</b> Name one change to ReLU that stops the derivative being identically zero on the negative side.</p>
+<p><b>A.</b> Leaky ReLU: $\\sigma(z)=z$ if $z&gt;0$ and $\\sigma(z)=\\alpha z$ if $z&lt;0$, with a small $\\alpha&gt;0$ such as $0.01$. Then the derivative on the negative side is $\\alpha$, not 0, so a later batch can still push $z$ back above 0.</p>
+</div>`
+},
+{
+id: "w11",
+label: "Week 11",
+title: "Momentum, ADAM and Newton",
+source: "Lectures 16 and 17. First-order tricks for the valley, then second-order steps and why they break.",
+html: `
+<div class="callout"><b>Focus:</b> momentum fixes direction. Adaptive rates fix scale. Newton uses curvature and fails when curvature is almost zero or the Hessian is huge. Two sentences of mechanism are the whole answer.</div>
+
+<h3>Momentum</h3>
+<p>Keep a velocity. With $\\beta=0$ you get gradient descent back.</p>
+$$g^{(k)}=\\nabla f(x^{(k)}),\\quad v^{(k+1)}=\\beta v^{(k)}-\\alpha g^{(k)},\\quad x^{(k+1)}=x^{(k)}+v^{(k+1)}$$
+<p>$\\beta$ near 0.9 means the velocity remembers recent gradients. A direction that keeps the same sign builds up. A direction that flips sign cancels. That is why momentum crosses a flat region that stalls gradient descent, and why it can overshoot the floor of a valley.</p>
+<p>Nesterov evaluates the gradient at the point you would reach if the current velocity continued, $x^{(k)}+\\beta v^{(k)}$, instead of at $x^{(k)}$. The correction is what reduces that overshoot.</p>
+<div class="formula-box">
+<p><b>Example Q.</b> On $f(x,y)=0.01x^2+10y^2$, started from $(-2,\\,0.15)$ with a modest step, gradient descent is still far along $x$ after 100 steps, momentum is closer, and ADAM is almost at the origin. Why can they disagree this much on a convex quadratic?</p>
+<p><b>A.</b> Convexity says the minimum is global. It does not say every algorithm reaches it in the same number of steps. The condition number is 1000. Gradient descent's shared step is busy not exploding in $y$. Momentum accumulates the small $x$ gradient. ADAM also enlarges the step in $x$ because the recent $x$ gradients are small compared with $y$.</p>
+</div>
+
+<h3>Adagrad, RMSProp, ADAM</h3>
+<p>Adagrad gives each coordinate its own denominator:</p>
+$$s_i^{(k)}=\\sum_{j=1}^{k}(g_i^{(j)})^2,\\quad x_i \\leftarrow x_i - \\frac{\\alpha}{\\epsilon+\\sqrt{s_i^{(k)}}} g_i$$
+<p>$s_i$ never decreases, so the step size falls through training and can become tiny before you arrive. That is the premature halt.</p>
+<p>RMSProp replaces the sum by a decaying average $\\hat s \\leftarrow \\gamma \\hat s + (1-\\gamma) g \\odot g$, with $\\gamma$ near 0.9. Old gradients fade, so the denominator can shrink again.</p>
+<p>ADAM keeps both a decaying average of the gradient (momentum, first moment) and a decaying average of the squared gradient (RMSProp, second moment), then corrects both for the fact that they start at zero. The update divides the corrected first moment by $\\epsilon$ plus the square root of the corrected second moment. One learning rate $\\alpha$ remains, but each coordinate's effective rate is different.</p>
+<div class="formula-box">
+<p><b>Example Q.</b> "ADAM adapts the learning rate using the Hessian, and gradient descent uses a fixed step." What is wrong, and what is the real contrast?</p>
+<p><b>A.</b> ADAM does not use the Hessian. It uses the gradient and the elementwise square of the gradient. The real contrast is: gradient descent has one step size for every parameter, and ADAM has a step size per parameter, shrunk when that parameter's recent gradients have been large.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Which method is built to fix Adagrad's collapsing step, and which method is a different idea entirely?</p>
+<p><b>A.</b> RMSProp, and ADAM which inherits that average. Newton is the different idea: it uses second derivatives, it does not repair Adagrad's sum.</p>
+</div>
+
+<h3>Newton</h3>
+<p>In one variable the update is $x \\leftarrow x - f'(x)/f''(x)$. In several variables, $x \\leftarrow x - H(x)^{-1}\\nabla f(x)$. The step is the exact minimum of the local quadratic model. Near a strong local minimum the convergence is fast (quadratic). That is the advantage the multiple-choice part is pointing at.</p>
+<p>It fails when that model is a bad description of $f$:</p>
+<ul>
+<li>Flat plateau: $f''$ near 0, or $H$ nearly singular. Dividing by a tiny curvature produces an enormous step, far outside the region where the quadratic was valid.</li>
+<li>Saddle: the Newton direction can point uphill in some coordinates. On a non-convex loss that is common.</li>
+<li>Cost: forming and solving with $H$ is too much for a large neural net. Quasi-Newton builds an approximation of $H^{-1}$ from gradients. The secant method is the one-variable version of that approximation.</li>
+</ul>
+<div class="formula-box">
+<p><b>Example Q.</b> A full Newton step on a well-conditioned convex quadratic does what in exact arithmetic?</p>
+<p><b>A.</b> It lands on the minimiser in one step, because the quadratic model is the function. A line search or a damped step is for when $f$ is not that quadratic, or the step would leave the region you trust.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Name the two 2026 diagnoses: Adagrad freezes while the gradient is nonzero, and Newton throws the point off a plateau.</p>
+<p><b>A.</b> Adagrad: the sum of squared gradients tends to infinity, so the effective rate tends to 0. RMSProp or ADAM replaces the sum by a decaying average. Newton: the step contains $1/f''$ or $H^{-1}$, and on a plateau those blow up.</p>
+</div>`
+},
+{
+id: "w12",
+label: "Week 12",
+title: "Approximation, annealing, genetic algorithms",
+source: "Lecture 18, plus the metaheuristic designs the papers actually ask for.",
+html: `
+<div class="callout"><b>Focus:</b> NP-hard does not mean "give up". An approximation algorithm proves a factor. A heuristic does not. The exam wants the rounding argument for vertex cover and set cover, and a design (not a proof) for annealing or a genetic algorithm.</div>
+
+<h3>NP, in the one sentence they want</h3>
+<p>A decision problem is in NP if a proposed yes-certificate can be checked in polynomial time. It is NP-complete if it is in NP and every problem in NP reduces to it in polynomial time. NP-hard is the hardness half, used for optimisation versions as well. Integer linear programming is NP-hard. Linear programming is not. LP has polynomial algorithms. Simplex is not one of them, but that does not make LP NP-hard.</p>
+<div class="formula-box">
+<p><b>Example Q.</b> Algorithm $A$ is a $c$-approximation for a minimisation problem. Write the inequality.</p>
+<p><b>A.</b> $A$ returns a feasible solution $S$ with $\\mathrm{cost}(S) \\le c \\cdot \\mathrm{cost}(S^*)$, where $S^*$ is optimal and $c \\ge 1$. For a maximisation problem the useful form is $\\mathrm{cost}(S) \\ge \\mathrm{cost}(S^*)/c$.</p>
+</div>
+
+<h3>Vertex cover by LP rounding</h3>
+<p>Minimise $\\sum_v x_v$ subject to $x_u+x_v \\ge 1$ for every edge, and $0 \\le x_v \\le 1$ in the relaxation. Solve the LP. Set $x_v=1$ if $x_v^* \\ge 1/2$, else 0.</p>
+<ul>
+<li>Feasible: each edge has $x_u^*+x_v^* \\ge 1$, so at least one endpoint is $\\ge 1/2$ and is selected.</li>
+<li>Factor 2: you pay 1 for a vertex the LP paid at least $1/2$ for, so the cover costs at most $2\\,\\mathrm{OPT}_{LP}$. And $\\mathrm{OPT}_{LP} \\le \\mathrm{OPT}_{ILP}$ because this is a minimisation relaxation.</li>
+</ul>
+<div class="formula-box">
+<p><b>Example Q.</b> Why not "select every vertex with $x_v^*&gt;0$", and why not "only the vertices with $x_v^*=1$"?</p>
+<p><b>A.</b> Selecting every positive vertex can be far worse than twice optimal: a vertex with value $0.01$ would be paid in full. Selecting only the ones equal to 1 can miss an edge whose two ends are both $1/2$. The threshold $1/2$ is the one that is both feasible and a factor of 2.</p>
+</div>
+
+<h3>Set cover by randomised rounding</h3>
+<p>Minimise $\\sum_i c_i x_i$ subject to, for each element, the sum of $x_i$ over sets that contain it being at least 1, with $x_i \\in \\{0,1\\}$. Relax to $[0,1]$.</p>
+<p>Pick set $i$ with probability $x_i^*$. In expectation the cost equals the LP cost, which is good. Feasibility is not guaranteed: an element covered fractionally by several sets is missed with probability $\\prod (1-x_i^*) \\le e^{-\\sum x_i^*} \\le 1/e$.</p>
+<p>Repeat $\\log n$ independent rounds and take the union, or pick set $i$ with probability $\\min(1,\\, x_i^* \\log n)$. The expected cost grows by that $\\log n$ factor, and the chance an element is missed becomes small. Since $\\mathrm{OPT}_{LP} \\le \\mathrm{OPT}$, the expected cost is at most $\\log n$ times optimal. That is the split the 2026 mark scheme uses: feasibility is the boost, and the ratio is "the same factor multiplies the cost".</p>
+<div class="formula-box">
+<p><b>Example Q.</b> The fractional solution on three sets is $(0,\\,1/10,\\,9/10)$. Which set should randomised rounding prefer, and which should it never pick?</p>
+<p><b>A.</b> It prefers set 3, picks set 2 rarely, and never picks set 1, because a probability of 0 stays 0. One draw can still miss an element. That is why a single round is not yet an algorithm with a proved cover.</p>
+</div>
+
+<h3>Facility location, the ILP in the briefing</h3>
+<p>Open a subset of facilities and connect every client to an open facility. Opening facility $f$ costs $c_f$. Connecting client $j$ to $f$ costs $d_{fj}$.</p>
+$$\\min \\sum_f c_f y_f + \\sum_f \\sum_j d_{fj} x_{fj}$$
+<p>subject to $\\sum_f x_{fj}=1$ for each client, $x_{fj} \\le y_f$ for every pair, and $y_f,x_{fj} \\in \\{0,1\\}$.</p>
+<div class="formula-box">
+<p><b>Example Q.</b> Use the set-cover idea to sketch an approximation algorithm. A clean design is enough. You are not expected to prove the best known factor.</p>
+<p><b>A.</b> Solve the LP relaxation. Open facility $f$ independently with probability $\\min(1,\\, y_f^* \\log |C|)$. Assign each client to the cheapest open facility among those with $x_{fj}^*&gt;0$. If a client has none, repeat the trial.</p>
+<p>Feasibility uses the same estimate as set cover: $\\sum_f x_{fj}^*=1$ and $x_{fj}^* \\le y_f^*$, so boosting by $\\log |C|$ makes it unlikely that every facility in the client's support stays closed. The expected opening cost is at most $\\log |C|$ times the LP opening cost. Connection cost stays on the order of the LP connection cost if you assign inside the support. The LP is a lower bound, so the whole thing is an $O(\\log |C|)$ approximation in expectation.</p>
+</div>
+
+<h3>Simulated annealing</h3>
+<p>One current solution. Propose a neighbour. If it is better, take it. If it is worse by $\\Delta$, take it with probability $e^{-\\Delta / T}$. Lower $T$ over time.</p>
+<ul>
+<li><b>Initial temperature:</b> high enough that most uphill moves are still accepted. Otherwise you are doing local search from the start.</li>
+<li><b>Temperature length:</b> how many trials at one $T$. Too few, and you move on before that temperature has done any search.</li>
+<li><b>Cooling ratio:</b> new $T$ equals ratio times old $T$. A ratio near 1 cools slowly and usually finds better solutions. It costs more trials.</li>
+<li><b>Final temperature:</b> low enough that uphill moves are almost never accepted, so the search settles.</li>
+</ul>
+<div class="formula-box">
+<p><b>Example Q.</b> Knapsack: items have utility and weight, capacity $W$, maximise utility. Give a start, a neighbourhood and a cost for annealing.</p>
+<p><b>A.</b> Start from the empty packing, which is feasible. A neighbour flips one item's membership (in or out). Energy is $-$(total utility) plus a large penalty if the weight exceeds $W$. The penalty has to dominate any utility, or the search will prefer illegal packings. An alternative neighbourhood only adds an item when it fits, and then you do not need the penalty, but you cannot reach every packing in one move from every other.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Exam timetable. $E$ exams, $T$ slots, $K$ slots per day. $C_{ij}$ students sit both $i$ and $j$. No shared slot if $C_{ij}&gt;0$. Prefer not to share a day. Design annealing.</p>
+<p><b>A.</b> A state is an array $S$ of length $E$ with $S[i] \\in \\{1,\\ldots,T\\}$. Energy is $W_{hard}$ times $\\sum C_{ij}$ over pairs in the same slot, plus $W_{soft}$ times $\\sum C_{ij}$ over pairs on the same day but different slots, with $W_{hard}$ orders of magnitude above $W_{soft}$. A neighbour moves one exam to a different slot. Swapping the slots of two exams is an acceptable alternative move.</p>
+</div>
+
+<h3>Genetic algorithms</h3>
+<ul>
+<li><b>Selection:</b> tournament (the better of a random handful survives) and roulette (probability proportional to fitness).</li>
+<li><b>Crossover:</b> one-point (swap the tails after one cut) and two-point (swap the middle segment between two cuts). Uniform crossover swaps each gene independently with probability $1/2$.</li>
+<li><b>Mutation:</b> bit flip, or swap two positions in a permutation.</li>
+</ul>
+<p>Mutation rate 0 means every allele absent from the initial population is absent forever. Crossover cannot invent it. The search is then stuck in the subspace you happened to start with, which is the usual route to premature convergence.</p>
+<div class="formula-box">
+<p><b>Example Q.</b> Why is two-point crossover a poor operator when a chromosome is a TSP tour, a permutation of the cities?</p>
+<p><b>A.</b> The swapped middle segment can repeat a city that already sits in the head or the tail, and it can drop another city. The child is not a tour. You need an operator that preserves a permutation, such as order crossover, which keeps the relative order of the cities that were not in the swapped block.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> "Both annealing and genetic algorithms keep a population, and both are guaranteed to find the global optimum if you run them long enough." Correct the sentence.</p>
+<p><b>A.</b> Annealing keeps one solution. A genetic algorithm keeps a population, and its exploration comes from crossover and mutation rather than from a temperature. Neither method has a finite-time guarantee of the global optimum. A guarantee of that kind is what an approximation factor is for, and these are not approximation algorithms just because they are inspired by physics or biology.</p>
+</div>
+
+<h3>Constraint programming, if it is asked</h3>
+<p>ILP insists on linear inequalities and uses the LP relaxation as a bound inside branch and bound. Constraint programming allows constraints such as "all different" directly, and it searches by propagating domains: if exam A is fixed in slot 1, every exam that shares a student loses slot 1 before you branch. CP is naturally a feasibility engine. Proving optimality needs an objective bound on top. Two sentences of that contrast are a 10-mark answer.</p>`
+}
+];
