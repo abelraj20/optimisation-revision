@@ -6,7 +6,7 @@ The exam-practice tab has the briefing on format and hints, with what each line 
 
 Private repository: https://github.com/abelraj20/optimisation-revision
 
-Open `index.html` in a browser. The week notes load from `notes.js` next to it, so the page works from the repo without a server.
+GitHub Pages is not available for this private repository on the current plan, so there is no public `github.io` link. Clone the repo and open `index.html`. The week notes load from `notes.js` next to it, so the page works without a server.
 
 ## Past-paper solutions
 
