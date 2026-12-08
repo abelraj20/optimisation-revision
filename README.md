@@ -4,9 +4,11 @@ Revision site for UCD COMP47790 / COMP30930 Optimisation. Same layout as the [AI
 
 The exam-practice tab has the briefing on format and hints, with what each line means when you are writing an answer. Worked solutions for the three past papers are PDFs, in the same shape as the 2025/26 answer sheet (solution, then what the marks are for).
 
-Private repository: https://github.com/abelraj20/optimisation-revision
+Site: https://abelraj20.github.io/optimisation-revision/
 
-GitHub Pages is not available for this private repository on the current plan, so there is no public `github.io` link. Clone the repo and open `index.html`. The week notes load from `notes.js` next to it, so the page works without a server.
+Repository: https://github.com/abelraj20/optimisation-revision
+
+The week notes load from `notes.js` next to `index.html`, so the page also works if you open that file locally.
 
 ## Past-paper solutions
 

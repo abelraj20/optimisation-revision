@@ -207,6 +207,8 @@
         <span class="tag">ILP formulation</span>
         <span class="tag">Convex / ADAM</span>
         <span class="tag">Approximation</span>
+        <span class="tag">Simulated annealing</span>
+        <span class="tag">Genetic algorithms</span>
       </div>
     </section>
 
@@ -312,7 +314,7 @@
           <td>The block of sums in the briefing is the facility-location ILP (open facilities, assign every client, assign only to an open facility). You are not asked to derive a new proof from scratch. You are asked to use the lecture pattern. Vertex cover: solve the LP, take every vertex with fractional value at least 1/2. That is a 2-approximation, because each edge has an endpoint at least 1/2, and you at most double the LP cost, and the LP cost is a lower bound on the integer optimum. Set cover: treat the fractional value as a probability. Plain rounding leaves a constant fraction of elements uncovered (about 1/e). Multiply the probability by log n, or repeat log n times. The expected cost scales by that same factor, so you get a log n approximation. Say which part is feasibility and which part is the ratio. That split is how the 2026 set-cover part is marked.</td>
         </tr>
         <tr>
-          <td>If a genetic algorithm or simulated annealing question appears, know the representation, the objective, and the neighbourhood.</td>
+          <td>If a genetic algorithm or simulated annealing question appears, know the representation, the objective, and the neighbourhood. Lectures 19 and 20 are the full versions.</td>
           <td>Three short labelled paragraphs are enough. Representation: what one candidate looks like (a bit string, a permutation, an array of timeslots). Objective or energy: what is minimised, and how a hard constraint is penalised much more heavily than a soft one. Neighbourhood or operators: one move (flip a bit, move one exam, swap two cities) or, for a GA, name selection, crossover and mutation. If mutation is zero, say what can never appear: any allele missing from the whole population.</td>
         </tr>
         <tr>
@@ -489,7 +491,13 @@
       {q: "Why can a Newton step explode?", a: "The step divides by the second derivative, or multiplies by the inverse Hessian. A flat plateau has curvature near zero."},
       {q: "Vertex cover 2-approximation rounding?", a: "Take every vertex with LP value at least 1/2."},
       {q: "Why multiply set-cover probabilities by log n?", a: "Plain probabilities leave elements uncovered with probability about 1/e. The log n boost makes a miss unlikely, and multiplies the expected cost by log n."},
-      {q: "Is the feasible region of an LP always bounded?", a: "No. It is always a convex polyhedron. It need not be bounded, and the optimum need not exist."}
+      {q: "Is the feasible region of an LP always bounded?", a: "No. It is always a convex polyhedron. It need not be bounded, and the optimum need not exist."},
+      {q: "When does simulated annealing accept a worse neighbour?", a: "With probability e to the minus (cost increase divided by temperature). A better neighbour is always accepted."},
+      {q: "What does a cooling ratio near 0.99 do?", a: "Temperature falls slowly, so the search explores longer. A fast drop is more likely to freeze in a poor local minimum."},
+      {q: "Cost of a 2-change neighbour?", a: "Current cost, minus the two deleted edges, plus the two new edges. Four arithmetic operations."},
+      {q: "Fitness-proportionate selection: how often is a chromosome expected to be a parent?", a: "Its fitness divided by the average fitness of the population."},
+      {q: "What is elitism?", a: "Copy the fittest chromosome straight into the next population, so replacement cannot throw the best individual away."},
+      {q: "Why not two-point crossover on a TSP tour?", a: "The swapped block can repeat a city and drop another. Use edge recombination, and reverse a segment to mutate."}
     ];
 
     let fcIdx = 0;
@@ -537,7 +545,13 @@
       {q:"Simulated annealing accepts a worse neighbour:", opts:["always, until the end","with probability that falls as the temperature falls","only if the population votes for it","never, that is mutation's job"], ans:1, exp:"High temperature explores. Low temperature almost only accepts improvements. The cooling schedule is the whole trade-off."},
       {q:"LP is NP-hard. ILP is NP-hard. Which is right?", opts:["Both","Neither","LP no, ILP yes","LP yes, ILP no"], ans:2, exp:"Linear programming is solvable in polynomial time. Integer linear programming is NP-hard."},
       {q:"Local search, as used by simplex, moves between:", opts:["any two feasible points","adjacent basic feasible solutions, by one pivot","only interior points","dual multipliers"], ans:1, exp:"The neighbourhood of a basis is the set of bases you reach by swapping one variable. That is why simplex is a local search on vertices."},
-      {q:"Gradient descent oscillates and ADAM does not, on the same loss. The likely reason is:", opts:["ADAM changed the loss into a linear function","the gradient-descent step is too small","ADAM damps the zigzag with momentum and per-coordinate scaling","ADAM uses the Hessian"], ans:2, exp:"A step that is too small crawls. Wild oscillation means the shared step size is too large on the steep coordinate. ADAM is still first-order."}
+      {q:"Gradient descent oscillates and ADAM does not, on the same loss. The likely reason is:", opts:["ADAM changed the loss into a linear function","the gradient-descent step is too small","ADAM damps the zigzag with momentum and per-coordinate scaling","ADAM uses the Hessian"], ans:2, exp:"A step that is too small crawls. Wild oscillation means the shared step size is too large on the steep coordinate. ADAM is still first-order."},
+      {q:"At temperature 0.8, a neighbour that is worse by 5 is:", opts:["almost always accepted","accepted with probability about 0.6","almost never accepted","accepted only if it is a local minimum"], ans:2, exp:"The probability is e to the power of -5/0.8, about 0.002. The same increase at temperature 10 is still more likely than not."},
+      {q:"Hill descent, unlike annealing, will:", opts:["accept every uphill move at the start","stop at the first local optimum and stay there","keep a population of tours","prove a factor of the optimum"], ans:1, exp:"It only moves when the neighbour is better or equal. Annealing can still leave, with probability e to the minus delta-C over T."},
+      {q:"A 2-change deletes two edges of length 8 and 11 and adds edges of length 12 and 3. The current tour costs 69. The neighbour costs:", opts:["69","65","54","80"], ans:1, exp:"69 - (8+11) + (12+3) = 65. You do not rebuild the whole tour."},
+      {q:"Four chromosomes have fitness 2, 6, 1 and 3. Under fitness-proportionate selection, the fitness-6 chromosome is expected to be chosen:", opts:["once","twice","four times","6/12 of a time"], ans:1, exp:"Expected count is fitness over average fitness. The average is 3, and 6/3 = 2. Equivalently 4*6/12 = 2."},
+      {q:"Crossover does not fire for a selected pair. The two offspring are:", opts:["random new strings","exact copies of the parents, before mutation","the single fittest parent, twice","rejected and the parents stay forever"], ans:1, exp:"The lecture copies the parents when the crossover coin fails. Mutation is still applied to those copies."},
+      {q:"The TSP operator that reverses the segment between two positions is:", opts:["edge recombination","two-point crossover","reverse sequence mutation","tournament selection"], ans:2, exp:"[A B C D E F] becomes [A E D C B F]. Edge recombination is the crossover that inherits parental edges. Two-point crossover can repeat a city."}
     ];
 
     let current = [];

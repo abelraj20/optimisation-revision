@@ -533,10 +533,10 @@ $$s_i^{(k)}=\\sum_{j=1}^{k}(g_i^{(j)})^2,\\quad x_i \\leftarrow x_i - \\frac{\\a
 {
 id: "w12",
 label: "Week 12",
-title: "Approximation, annealing, genetic algorithms",
-source: "Lecture 18, plus the metaheuristic designs the papers actually ask for.",
+title: "Approximation algorithms",
+source: "Lecture 18. Rounding proofs. Annealing and genetic algorithms are lectures 19 and 20.",
 html: `
-<div class="callout"><b>Focus:</b> NP-hard does not mean "give up". An approximation algorithm proves a factor. A heuristic does not. The exam wants the rounding argument for vertex cover and set cover, and a design (not a proof) for annealing or a genetic algorithm.</div>
+<div class="callout"><b>Focus:</b> NP-hard does not mean "give up". An approximation algorithm proves a factor. A heuristic does not. The exam wants the rounding argument for vertex cover and set cover. A design question on annealing or a genetic algorithm is weeks 13 and 14.</div>
 
 <h3>NP, in the one sentence they want</h3>
 <p>A decision problem is in NP if a proposed yes-certificate can be checked in polynomial time. It is NP-complete if it is in NP and every problem in NP reduces to it in polynomial time. NP-hard is the hardness half, used for optimisation versions as well. Integer linear programming is NP-hard. Linear programming is not. LP has polynomial algorithms. Simplex is not one of them, but that does not make LP NP-hard.</p>
@@ -575,40 +575,174 @@ $$\\min \\sum_f c_f y_f + \\sum_f \\sum_j d_{fj} x_{fj}$$
 <p>Feasibility uses the same estimate as set cover: $\\sum_f x_{fj}^*=1$ and $x_{fj}^* \\le y_f^*$, so boosting by $\\log |C|$ makes it unlikely that every facility in the client's support stays closed. The expected opening cost is at most $\\log |C|$ times the LP opening cost. Connection cost stays on the order of the LP connection cost if you assign inside the support. The LP is a lower bound, so the whole thing is an $O(\\log |C|)$ approximation in expectation.</p>
 </div>
 
-<h3>Simulated annealing</h3>
-<p>One current solution. Propose a neighbour. If it is better, take it. If it is worse by $\\Delta$, take it with probability $e^{-\\Delta / T}$. Lower $T$ over time.</p>
-<ul>
-<li><b>Initial temperature:</b> high enough that most uphill moves are still accepted. Otherwise you are doing local search from the start.</li>
-<li><b>Temperature length:</b> how many trials at one $T$. Too few, and you move on before that temperature has done any search.</li>
-<li><b>Cooling ratio:</b> new $T$ equals ratio times old $T$. A ratio near 1 cools slowly and usually finds better solutions. It costs more trials.</li>
-<li><b>Final temperature:</b> low enough that uphill moves are almost never accepted, so the search settles.</li>
-</ul>
-<div class="formula-box">
-<p><b>Example Q.</b> Knapsack: items have utility and weight, capacity $W$, maximise utility. Give a start, a neighbourhood and a cost for annealing.</p>
-<p><b>A.</b> Start from the empty packing, which is feasible. A neighbour flips one item's membership (in or out). Energy is $-$(total utility) plus a large penalty if the weight exceeds $W$. The penalty has to dominate any utility, or the search will prefer illegal packings. An alternative neighbourhood only adds an item when it fits, and then you do not need the penalty, but you cannot reach every packing in one move from every other.</p>
-</div>
-<div class="formula-box">
-<p><b>Example Q.</b> Exam timetable. $E$ exams, $T$ slots, $K$ slots per day. $C_{ij}$ students sit both $i$ and $j$. No shared slot if $C_{ij}&gt;0$. Prefer not to share a day. Design annealing.</p>
-<p><b>A.</b> A state is an array $S$ of length $E$ with $S[i] \\in \\{1,\\ldots,T\\}$. Energy is $W_{hard}$ times $\\sum C_{ij}$ over pairs in the same slot, plus $W_{soft}$ times $\\sum C_{ij}$ over pairs on the same day but different slots, with $W_{hard}$ orders of magnitude above $W_{soft}$. A neighbour moves one exam to a different slot. Swapping the slots of two exams is an acceptable alternative move.</p>
-</div>
-
-<h3>Genetic algorithms</h3>
-<ul>
-<li><b>Selection:</b> tournament (the better of a random handful survives) and roulette (probability proportional to fitness).</li>
-<li><b>Crossover:</b> one-point (swap the tails after one cut) and two-point (swap the middle segment between two cuts). Uniform crossover swaps each gene independently with probability $1/2$.</li>
-<li><b>Mutation:</b> bit flip, or swap two positions in a permutation.</li>
-</ul>
-<p>Mutation rate 0 means every allele absent from the initial population is absent forever. Crossover cannot invent it. The search is then stuck in the subspace you happened to start with, which is the usual route to premature convergence.</p>
-<div class="formula-box">
-<p><b>Example Q.</b> Why is two-point crossover a poor operator when a chromosome is a TSP tour, a permutation of the cities?</p>
-<p><b>A.</b> The swapped middle segment can repeat a city that already sits in the head or the tail, and it can drop another city. The child is not a tour. You need an operator that preserves a permutation, such as order crossover, which keeps the relative order of the cities that were not in the swapped block.</p>
-</div>
-<div class="formula-box">
-<p><b>Example Q.</b> "Both annealing and genetic algorithms keep a population, and both are guaranteed to find the global optimum if you run them long enough." Correct the sentence.</p>
-<p><b>A.</b> Annealing keeps one solution. A genetic algorithm keeps a population, and its exploration comes from crossover and mutation rather than from a temperature. Neither method has a finite-time guarantee of the global optimum. A guarantee of that kind is what an approximation factor is for, and these are not approximation algorithms just because they are inspired by physics or biology.</p>
-</div>
+<p>Annealing and genetic algorithms are not approximation algorithms. They have no proved factor. The designs, the acceptance probability, and the operators are weeks 13 and 14.</p>
 
 <h3>Constraint programming, if it is asked</h3>
 <p>ILP insists on linear inequalities and uses the LP relaxation as a bound inside branch and bound. Constraint programming allows constraints such as "all different" directly, and it searches by propagating domains: if exam A is fixed in slot 1, every exam that shares a student loses slot 1 before you branch. CP is naturally a feasibility engine. Proving optimality needs an objective bound on top. Two sentences of that contrast are a 10-mark answer.</p>`
+},
+{
+id: "w13",
+label: "Week 13",
+title: "Simulated annealing",
+source: "Lecture 19. One solution, a temperature, and a probability of moving uphill.",
+html: `
+<div class="callout"><b>Focus:</b> hill descent stops at the first local optimum. Annealing sometimes accepts a worse neighbour, with probability $e^{-\\Delta C/T}$, and $T$ falls. A design answer names the neighbourhood, the cost, and the cooling schedule.</div>
+
+<h3>Where it sits</h3>
+<p>A heuristic is a problem-specific rule of thumb. Nearest neighbour for TSP is one: start at a city, repeatedly visit the closest unvisited city, then return. A metaheuristic is a problem-independent framework you fill in. Simulated annealing is one. It does not prove a factor of the optimum. That is what week 12 is for. Use annealing when you cannot design an approximation algorithm and a good feasible solution is enough.</p>
+<p>Simplex is also a local search. Its neighbourhood is one pivot. Annealing's neighbourhood is whatever small change you define for the problem.</p>
+
+<h3>Hill descent, and why it is not enough</h3>
+<p>Greedy local search only moves from $x$ to a neighbour $x'$ when $c(x') \\le c(x)$. That is hill descent for a minimisation. It finds a local optimum and then never leaves. If the cost has several local optima, the one you found need not be global.</p>
+<div class="formula-box">
+<p><b>Example Q.</b> You are at a tour that is the best among all 2-changes of itself, and a much shorter tour exists elsewhere. What does hill descent do on the next step, and what does annealing still have a chance of doing?</p>
+<p><b>A.</b> Hill descent stays. Every neighbour is worse, so the test $c(x') \\le c(x)$ fails. Annealing can still move to a worse neighbour, with a probability that depends on how much worse it is and on the current temperature.</p>
+</div>
+
+<h3>The acceptance rule</h3>
+<p>Pick a neighbour $x'$ of the current solution $x$. Let $\\Delta C = c(x') - c(x)$.</p>
+<ul>
+<li>If $\\Delta C \\le 0$, always move. The neighbour is better, or at least as good.</li>
+<li>If $\\Delta C &gt; 0$, move with probability $e^{-\\Delta C/T}$.</li>
+</ul>
+<p>The physical picture is annealing a metal. Slow cooling makes a low-energy crystal. Fast cooling freezes in defects. Kirkpatrick's map is: a state of the metal is a feasible solution, energy is cost, a change of state is a neighbour, temperature is the control parameter, and the frozen state is the solution you return. The Boltzmann constant is dropped. You only need the exponential.</p>
+<table>
+<tr><th>$\\Delta C / T$</th><th>Probability of accepting the uphill move</th></tr>
+<tr><td>0.1</td><td>0.905</td></tr>
+<tr><td>0.5</td><td>0.607</td></tr>
+<tr><td>1</td><td>0.368</td></tr>
+<tr><td>2</td><td>0.135</td></tr>
+<tr><td>5</td><td>0.007</td></tr>
+</table>
+<div class="formula-box">
+<p><b>Example Q.</b> $T = 10$. One neighbour is worse by 0.1, another by 5. What are the acceptance probabilities, roughly, and what changes at $T = 0.8$?</p>
+<p><b>A.</b> At $T = 10$, $e^{-0.1/10} \\approx 0.99$ and $e^{-5/10} \\approx 0.607$. Even a large uphill step is more likely to be accepted than not. At $T = 0.8$, the small step is still likely ($e^{-0.1/0.8} \\approx 0.88$) and the large step is almost refused ($e^{-5/0.8} \\approx 0.002$). High $T$ explores. Low $T$ only tolerates tiny mistakes.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> The lecture's TSP run starts at tour $1$-$2$-$3$-$4$-$5$-$6$-$7$-$1$ with cost 69 and $T = 13.8$. A later neighbour has cost 66 and the current cost is 64. Do you accept it for certain?</p>
+<p><b>A.</b> No. $\\Delta C = 66 - 64 = 2 &gt; 0$, so you accept with probability $e^{-2/13.8} \\approx 0.865$. You draw a random number. A downhill step in the same run, cost 64 against a current cost of 65, is accepted for certain because $\\Delta C \\le 0$.</p>
+</div>
+
+<h3>What you have to choose</h3>
+<p>Generic choices can be tuned without knowing the problem: initial temperature $T_I$, temperature length $T_L$ (iterations at one temperature), cooling function, stopping rule. Problem-specific choices need the problem: neighbourhood, cost, initial solution.</p>
+<ul>
+<li><b>Initial temperature.</b> High enough that the final solution does not depend on the start. $T_I$ should be large compared with a typical $\\Delta C$, so uphill moves happen freely at the beginning.</li>
+<li><b>Temperature length.</b> Long enough to look around the neighbourhood at that temperature, a rough steady state. A tiny neighbourhood does not need a huge $T_L$. Spend longer at low temperatures: raise $T_L$ as $T$ falls.</li>
+<li><b>Cooling.</b> Usually $f(T) = aT$ with $0.8 \\le a \\le 0.99$, and $a$ often near 0.99. A fast drop finishes sooner and is more likely to freeze in a poor local minimum. One extreme in the slides is a single trial per temperature and $a = 0.99999$.</li>
+<li><b>Stop</b> when a final temperature is reached, or several trials pass with no accepted move, or several trials pass with no improvement in the best solution so far, or a fixed iteration budget is used up.</li>
+<li><b>Start</b> at random, or at any solution that already looks cheap. Repeat from several starts.</li>
+</ul>
+<div class="formula-box">
+<p><b>Example Q.</b> The exam asks what to keep in mind for the initial temperature, the temperature length, the cooling ratio and the final temperature. Give one sentence each.</p>
+<p><b>A.</b> Initial temperature high enough that most uphill moves are accepted, so the start does not trap you. Temperature length long enough to search at that temperature, and longer once $T$ is small. Cooling ratio close to 1, so the shift from exploration to settling is slow. Final temperature low enough that a large uphill move is almost never accepted.</p>
+</div>
+
+<h3>A good neighbourhood</h3>
+<p>A move should be a small change, cheap to apply. A sequence of moves should be able to reach any feasible solution from any other. The cost of a neighbour should be computable from the current cost, not from scratch.</p>
+<p>For TSP the lecture uses 2-change. Delete two edges that are not next to each other, reverse the path between them, and reconnect. On the tour $A$-$B$-$E$-$D$-$C$-$A$, deleting $(A,B)$ and a non-adjacent edge isolates $B$-$E$-$D$. Reversing that piece gives $A$-$D$-$E$-$B$-$C$-$A$.</p>
+$$C(x') = C(x) - \\big(d(v_i,v_{i+1}) + d(v_j,v_{j+1})\\big) + \\big(d(v_i,v_j) + d(v_{i+1},v_{j+1})\\big)$$
+<p>Four arithmetic operations. Subtract the two deleted edges, add the two new ones.</p>
+<div class="formula-box">
+<p><b>Example Q.</b> Current tour $1$-$2$-$3$-$4$-$5$-$6$-$7$-$1$ has cost 69. You delete edges $(2,3)$ and $(4,5)$, of lengths 8 and 11, and the new edges $(2,4)$ and $(3,5)$ have lengths 12 and 3. What is the neighbour's cost?</p>
+<p><b>A.</b> $69 - (8+11) + (12+3) = 65$. You do not add up the whole tour again.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> The graph is not complete. A 2-change proposes an edge that does not exist. What do you do?</p>
+<p><b>A.</b> Reject that neighbour and draw another. The move has to stay inside the feasible set. The lecture flags this for TSP on a road network, where not every pair of cities has a direct link.</p>
+</div>
+
+<h3>Design questions from the papers</h3>
+<div class="formula-box">
+<p><b>Example Q.</b> Knapsack: utilities, weights, capacity $W$, maximise utility. Give a start, a neighbourhood and a cost.</p>
+<p><b>A.</b> Start from the empty packing. A neighbour flips one item in or out. Energy is minus total utility, plus a penalty larger than any possible utility if the weight exceeds $W$. Without that penalty the search prefers illegal packings. A neighbourhood that only adds an item when it fits needs no penalty, but then one flip cannot reach every packing.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> $E$ exams, $T$ slots, $K$ slots a day. $C_{ij}$ students sit both exam $i$ and exam $j$. Nobody may share a slot. Sharing a day should be rare. Design the three problem-specific pieces.</p>
+<p><b>A.</b> A state is an array $S$ of length $E$, with $S[i]$ the slot of exam $i$. Energy is a large weight times $\\sum C_{ij}$ over pairs in the same slot, plus a small weight times $\\sum C_{ij}$ over pairs on the same day in different slots. A neighbour moves one exam to a different slot. Swapping the slots of two exams is an acceptable alternative.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> "Annealing keeps a population and is guaranteed to find the global optimum if you wait long enough." What is wrong?</p>
+<p><b>A.</b> It keeps one current solution, and a separate best-so-far. There is no finite-time guarantee. A proved factor is an approximation algorithm. Annealing is a heuristic.</p>
+</div>`
+},
+{
+id: "w14",
+label: "Week 14",
+title: "Genetic algorithms",
+source: "Lecture 20. A population, fitness, and three operators: selection, crossover, mutation.",
+html: `
+<div class="callout"><b>Focus:</b> you maximise a fitness, not a cost. For a new problem the marks are the encoding and the three operators. On a TSP the operators have to keep the child a tour.</div>
+
+<h3>The loop</h3>
+<p>Holland's genetic algorithm keeps a population of chromosomes, each one a candidate solution. A fitness function $f$ is the thing you maximise. If the original problem is a minimisation, fitness can be minus the cost, or any strictly decreasing function of the cost. Higher fitness is better.</p>
+<ol>
+<li>Choose an encoding and a fitness. Build an initial population of $n$ chromosomes, usually at random.</li>
+<li>While you have not stopped: score every chromosome, then build $n$ offspring. Each pair is drawn with replacement, crossed with probability $p_c$ at a random cut (or copied unchanged if crossover does not fire), then mutated at each gene with probability $p_m$.</li>
+<li>The offspring replace the current population.</li>
+</ol>
+<div class="formula-box">
+<p><b>Example Q.</b> Bit strings, and you want a string of all ones. What fitness does the lecture use?</p>
+<p><b>A.</b> $f(x)$ is the number of ones in $x$. Then $f(11010010) = 4$, and the unique maximum is the string of $m$ ones.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> How large should the initial population be?</p>
+<p><b>A.</b> Large enough that every gene value appears at every position somewhere in the population. Crossover cannot invent a value that nobody has. The lecture's figure is that for binary strings of length 50, a population of 18 already makes this likely. Longer encodings need larger populations.</p>
+</div>
+
+<h3>Fitness-proportionate selection</h3>
+<p>The expected number of times chromosome $x$ is chosen as a parent is its fitness divided by the average fitness of the population. With $n$ individuals and $P$ the current population,</p>
+$$\\frac{f(x)}{\\bar f} = \\frac{n\\, f(x)}{\\sum_{y \\in P} f(y)}$$
+<p>Parents are drawn with replacement, so the same chromosome can be a parent more than once. The lecture's population of four strings has fitnesses 2, 6, 1 and 3. The sum is 12 and the average is 3.</p>
+<table>
+<tr><th>Chromosome</th><th>Fitness</th><th>Expected times chosen</th></tr>
+<tr><td>$00000110$</td><td>2</td><td>$8/12 \\approx 0.67$</td></tr>
+<tr><td>$11101110$</td><td>6</td><td>$24/12 = 2$</td></tr>
+<tr><td>$00100000$</td><td>1</td><td>$4/12 \\approx 0.33$</td></tr>
+<tr><td>$00110100$</td><td>3</td><td>$12/12 = 1$</td></tr>
+</table>
+<div class="formula-box">
+<p><b>Example Q.</b> In that population, which string is expected to be a parent twice as often as a typical one, and which is expected less than once?</p>
+<p><b>A.</b> $11101110$ has expected count 2, against an average of 1. $00100000$ has expected count about $0.33$, and $00000110$ about $0.67$. Both are below once.</p>
+</div>
+<p>Tournament selection is the other operator in the lecture. Draw $k$ chromosomes at random, usually $k = 2$, keep the fitter one, put them back, and repeat until you have $n$ parents. You do not need the sum of the fitnesses.</p>
+
+<h3>Crossover and mutation on bit strings</h3>
+<p>One-point crossover picks one cut and swaps the tails. Two-point crossover picks two cuts and swaps the middle. Both happen only with probability $p_c$. In the worked example $p_c = 0.7$ and $p_m = 0.001$. If the coin says "no crossover", the two offspring are copies of the two parents, and mutation is still applied.</p>
+<p>Mutation flips each bit independently with probability $p_m$. It is not there only to "add variety".</p>
+<ul>
+<li>If a position has the same bit in every chromosome, crossover can never change it.</li>
+<li>Mutation can put the missing bit back, so every string stays reachable.</li>
+<li>Without it the population can lock onto a local optimum. That is premature convergence.</li>
+</ul>
+<div class="formula-box">
+<p><b>Example Q.</b> The worked generation selects parents and produces a new population whose best fitness is 5. The old best, fitness 6, has disappeared, but the average fitness has gone up. Is that a failure?</p>
+<p><b>A.</b> It is a real risk of replacing the whole population: you can lose the best individual. The lecture still calls the step progress because the average rose, and repeating the loop can reach the all-ones string. If you do not want to lose the best, use elitism: copy the fittest chromosome straight into the next population, and fill the other $n-1$ places with offspring.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> $p_m = 0$ and every chromosome has a 0 in position 3. Can the all-ones string still appear?</p>
+<p><b>A.</b> No. Crossover only rearranges bits that are already there. Position 3 stays 0 forever. That is the exam point about a mutation rate of zero.</p>
+</div>
+
+<h3>TSP needs different operators</h3>
+<p>A chromosome that is a sequence of cities is a permutation. One-point or two-point crossover swaps a block and can repeat a city and drop another, so the child is not a tour. The lecture's operators for TSP are different.</p>
+<ul>
+<li><b>Reverse sequence mutation.</b> Pick two positions and reverse the segment between them. $[A\\, B\\, C\\, D\\, E\\, F]$ becomes $[A\\, E\\, D\\, C\\, B\\, F]$. The result is still a tour. This is the same idea as a 2-change.</li>
+<li><b>Edge recombination</b> (Whitley). Build a list, for each city, of the cities next to it in either parent. Grow the child by always preferring the unused neighbour that itself has the shortest remaining list, so you use parental edges and do not get stuck as often. If the current city has no unused neighbour, jump to a random unused city. The child is a tour built mostly from edges the parents already used.</li>
+</ul>
+<div class="formula-box">
+<p><b>Example Q.</b> The Spring 2024/25 paper asks why two-point crossover is a poor operator for a TSP tour. Answer it, and name what the lecture uses instead.</p>
+<p><b>A.</b> The swapped middle segment can repeat a city that is already in the head or the tail, and omit another, so the child is not a permutation. Use edge recombination to inherit edges, and reverse sequence mutation to alter a tour without breaking it.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> Apply reverse sequence mutation to $[A\\, B\\, C\\, D\\, E\\, F]$ with the cuts after $A$ and before $F$.</p>
+<p><b>A.</b> $[A\\, E\\, D\\, C\\, B\\, F]$. Every city appears once. The segment $B$-$C$-$D$-$E$ was reversed.</p>
+</div>
+<div class="formula-box">
+<p><b>Example Q.</b> "Both annealing and a genetic algorithm keep a population, and both find the global optimum if you run them long enough." Correct it.</p>
+<p><b>A.</b> Annealing keeps one current solution. A genetic algorithm keeps a population, and the new population is built by selection, crossover and mutation. Neither has a finite-time guarantee of the global optimum.</p>
+</div>
+
+<h3>What a design answer contains</h3>
+<p>Encoding, fitness, selection, crossover, mutation. One sentence each is enough unless the question asks you to run a generation by hand. For a bit-string problem, fitness-proportionate or tournament selection, one-point or two-point crossover, and bit-flip mutation are the lecture defaults. For a permutation, say why those crossovers fail and use edge recombination plus a reversal.</p>`
 }
 ];
