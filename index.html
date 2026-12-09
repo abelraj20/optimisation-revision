@@ -185,6 +185,57 @@
       vertical-align: top;
     }
     .notes th, .exam-body th { background: #1f2d58; color: #cfe0ff; }
+    .notes .formula-box { max-width: none; overflow-x: auto; }
+    .notes .katex-display { margin: 0.45em 0; overflow-x: auto; overflow-y: hidden; }
+    .notes table.simplex {
+      width: auto;
+      margin: 8px 0 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .notes table.simplex caption {
+      caption-side: top;
+      text-align: left;
+      color: #b8cbff;
+      font-weight: 600;
+      padding: 2px 0 6px;
+    }
+    .notes table.simplex th,
+    .notes table.simplex td {
+      text-align: center;
+      padding: 6px 10px;
+      white-space: nowrap;
+      min-width: 2.7rem;
+    }
+    .notes table.simplex th.basis,
+    .notes table.simplex td.basis {
+      text-align: left;
+      font-weight: 600;
+      background: #1a274c;
+    }
+    .notes table.simplex tr.obj td {
+      background: #162246;
+      border-top: 2px solid #7ea2ff;
+      font-weight: 600;
+    }
+    .notes table.simplex th.enter,
+    .notes table.simplex td.enter,
+    .notes table.simplex tr.obj td.enter,
+    .notes table.simplex tr.leave td.enter { background: #2c3f74; }
+    .notes table.simplex tr.leave td { background: #243560; }
+    .notes table.simplex tr.leave td.basis { background: #1c2c56; }
+    .notes table.simplex td.pivot,
+    .notes table.simplex tr.leave td.pivot,
+    .notes table.simplex tr.obj td.pivot {
+      background: #6b5420;
+      color: #ffe7a3;
+      font-weight: 700;
+      box-shadow: inset 0 0 0 2px #ffd166;
+    }
+    .notes .simplex-note {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin: 0 0 12px;
+    }
     .warn { color: var(--warn); }
     .pdf-link { margin-right: 8px; margin-bottom: 8px; }
   </style>

@@ -9,7 +9,11 @@ html: `
 
 <h3>The problem</h3>
 <p>You choose values for the decisions so that a cost is as small as possible, or a utility is as large as possible, and every restriction is satisfied.</p>
-$$\\min f(x) \\quad \\text{subject to} \\quad h(x)=0,\\; g(x)\\le 0$$
+$$\\begin{aligned}
+\\min \\quad & f(x) \\\\
+\\text{subject to} \\quad & h(x) = 0 \\\\
+& g(x) \\le 0
+\\end{aligned}$$
 <div class="formula-box">
 <ul>
 <li>$f$ is the objective. Maximising $f$ is the same problem as minimising $-f$.</li>
@@ -77,17 +81,32 @@ html: `
 <div class="formula-box">
 <p><b>Example Q.</b> Regular staplers take 2 hours of assembly and 1 hour of finishing. Heavy-duty staplers take 3 hours of assembly and 2 hours of finishing. There are 100 assembly hours and 80 finishing hours. Profit is 5 per regular and 8 per heavy-duty. Write the LP.</p>
 <p><b>A.</b> Let $R$ be the number of regular staplers and $H$ the number of heavy-duty staplers.</p>
-<p>Maximise $5R+8H$.</p>
-<p>Assembly: $2R+3H \\le 100$. Finishing: $R+2H \\le 80$. $R,H \\ge 0$.</p>
+$$\\begin{aligned}
+\\text{maximise } & 5R+8H \\\\
+\\text{subject to } & 2R+3H \\le 100 && \\text{(assembly)} \\\\
+& R+2H \\le 80 && \\text{(finishing)} \\\\
+& R,H \\ge 0
+\\end{aligned}$$
 <p>If the question does not say the counts must be whole numbers, leave them continuous. Adding integers without being asked turns it into an ILP and changes the method.</p>
 </div>
 
 <h3>Diet problem</h3>
 <p>Foods $j=1,\\ldots,n$ cost $c_j$ per unit and contain $a_{ij}$ of nutrient $i$. You need at least $b_i$ of nutrient $i$. Let $x_j$ be the amount of food $j$.</p>
-$$\\min \\sum_j c_j x_j \\quad \\text{s.t.} \\quad \\sum_j a_{ij} x_j \\ge b_i \\;(i=1,\\ldots,m),\\; x_j \\ge 0$$
+$$\\begin{aligned}
+\\min \\quad & \\sum_j c_j x_j \\\\
+\\text{subject to} \\quad & \\sum_j a_{ij} x_j \\ge b_i && (i=1,\\ldots,m) \\\\
+& x_j \\ge 0
+\\end{aligned}$$
 <div class="formula-box">
 <p><b>Example Q.</b> Food 1 costs 20 per kilo and food 2 costs 8. Nutrient minimums are 24, 12 and 1. Food 1 contains 3, 2, 0 of the three nutrients per kilo and food 2 contains 1, 2, 1. Write the LP. Do not solve it.</p>
-<p><b>A.</b> Minimise $20x_1+8x_2$ subject to $3x_1+x_2 \\ge 24$, $2x_1+2x_2 \\ge 12$, $x_2 \\ge 1$, and $x_1,x_2 \\ge 0$. The third nutrient only appears in food 2, so that row collapses to $x_2 \\ge 1$.</p>
+<p><b>A.</b> The third nutrient only appears in food 2, so that row collapses to $x_2 \\ge 1$.</p>
+$$\\begin{aligned}
+\\text{minimise } & 20x_1+8x_2 \\\\
+\\text{subject to } & 3x_1+x_2 \\ge 24 \\\\
+& 2x_1+2x_2 \\ge 12 \\\\
+& x_2 \\ge 1 \\\\
+& x_1,x_2 \\ge 0
+\\end{aligned}$$
 </div>
 <div class="formula-box">
 <p><b>Example Q.</b> Same diet, but you want as much vitamin A as possible and you have upper limits on fat and carbohydrate instead of a cost. What changes?</p>
@@ -97,12 +116,25 @@ $$\\min \\sum_j c_j x_j \\quad \\text{s.t.} \\quad \\sum_j a_{ij} x_j \\ge b_i \
 <h3>Reading a story without double counting</h3>
 <div class="formula-box">
 <p><b>Example Q.</b> A student has 12 hours. Slides take 1 hour and give 2 points. A past paper takes 2 hours and gives 5 points. Only 4 past papers exist. Maximise the point gain.</p>
-<p><b>A.</b> Let $x_1$ be the number of slide decks and $x_2$ the number of papers. Maximise $2x_1+5x_2$ subject to $x_1+2x_2 \\le 12$, $x_2 \\le 4$, $x_1,x_2 \\ge 0$.</p>
+<p><b>A.</b> Let $x_1$ be the number of slide decks and $x_2$ the number of papers.</p>
+$$\\begin{aligned}
+\\text{maximise } & 2x_1+5x_2 \\\\
+\\text{subject to } & x_1+2x_2 \\le 12 \\\\
+& x_2 \\le 4 \\\\
+& x_1,x_2 \\ge 0
+\\end{aligned}$$
 <p>The "4 papers" limit is its own constraint. It is not part of the time row.</p>
 </div>
 <div class="formula-box">
 <p><b>Example Q.</b> Exam prep gives 4 points per hour and uses 3 caffeine units. Project writing gives 3 points per hour and uses 1 caffeine unit. At most 40 hours and 90 caffeine units. At least 8 hours must go to the project. Write the LP only.</p>
-<p><b>A.</b> Let $x_1$ be exam-prep hours and $x_2$ project hours. Maximise $4x_1+3x_2$ subject to $x_1+x_2 \\le 40$, $3x_1+x_2 \\le 90$, $x_2 \\ge 8$, $x_1,x_2 \\ge 0$.</p>
+<p><b>A.</b> Let $x_1$ be exam-prep hours and $x_2$ project hours.</p>
+$$\\begin{aligned}
+\\text{maximise } & 4x_1+3x_2 \\\\
+\\text{subject to } & x_1+x_2 \\le 40 \\\\
+& 3x_1+x_2 \\le 90 \\\\
+& x_2 \\ge 8 \\\\
+& x_1,x_2 \\ge 0
+\\end{aligned}$$
 <p>The minimum on $x_2$ means $(0,0)$ is not feasible. That is why this LP needs phase 1 of simplex, which is week 6.</p>
 </div>
 
@@ -209,19 +241,42 @@ html: `
 <li>Evaluate the objective at each corner. For a maximisation, take the largest value.</li>
 </ol>
 <div class="formula-box">
-<p><b>Example Q.</b> Maximise $x_1+x_2$ subject to $x_1+2x_2 \\le 4$, $2x_1+x_2 \\le 5$, $x_1,x_2 \\ge 0$. Solve graphically.</p>
+<p><b>Example Q.</b> Solve graphically.</p>
+$$\\begin{aligned}
+\\text{maximise } & x_1+x_2 \\\\
+\\text{subject to } & x_1+2x_2 \\le 4 \\\\
+& 2x_1+x_2 \\le 5 \\\\
+& x_1,x_2 \\ge 0
+\\end{aligned}$$
 <p><b>A.</b> Vertices: $(0,0)$ value 0, $(0,2)$ value 2, $(2.5,0)$ value 2.5, and the intersection $x_1+2x_2=4$, $2x_1+x_2=5$, which is $x_1=2$, $x_2=1$, value 3. Optimum is $(2,1)$ with value 3.</p>
 </div>
 <div class="formula-box">
-<p><b>Example Q.</b> Maximise $x_1+2x_2$ subject to $x_1+2x_2 \\le 4$, $x_1,x_2 \\ge 0$. What is different?</p>
+<p><b>Example Q.</b> What is different about this one?</p>
+$$\\begin{aligned}
+\\text{maximise } & x_1+2x_2 \\\\
+\\text{subject to } & x_1+2x_2 \\le 4 \\\\
+& x_1,x_2 \\ge 0
+\\end{aligned}$$
 <p><b>A.</b> The objective is parallel to the constraint. Every point on the segment from $(0,2)$ to $(4,0)$ has value 4. There are infinitely many optima, and both endpoints are basic optima. Simplex will return one of the endpoints, depending on the pivot rule.</p>
 </div>
 <div class="formula-box">
-<p><b>Example Q.</b> Maximise $x_1+x_2$ subject to $x_1-x_2 \\le 1$, $x_1,x_2 \\ge 0$. What does the picture show, and what will simplex say?</p>
+<p><b>Example Q.</b> What does the picture show, and what will simplex say?</p>
+$$\\begin{aligned}
+\\text{maximise } & x_1+x_2 \\\\
+\\text{subject to } & x_1-x_2 \\le 1 \\\\
+& x_1,x_2 \\ge 0
+\\end{aligned}$$
 <p><b>A.</b> The region is unbounded in the direction $(1,1)$, and the objective increases that way. There is no optimal solution. In simplex the entering column will have no positive entry, which is the algebraic version of "the edge never hits another constraint".</p>
 </div>
 <div class="formula-box">
-<p><b>Example Q.</b> Maximise $3x_1+4x_2$ subject to $x_1+2x_2 \\le 4$, $2x_1+x_2 \\le 6$, $x_1+x_2 \\ge 5$, $x \\ge 0$. Infeasible, unbounded, or optimal? Do it without a full solve.</p>
+<p><b>Example Q.</b> Infeasible, unbounded, or optimal? Do it without a full solve.</p>
+$$\\begin{aligned}
+\\text{maximise } & 3x_1+4x_2 \\\\
+\\text{subject to } & x_1+2x_2 \\le 4 \\\\
+& 2x_1+x_2 \\le 6 \\\\
+& x_1+x_2 \\ge 5 \\\\
+& x_1,x_2 \\ge 0
+\\end{aligned}$$
 <p><b>A.</b> Infeasible. $x_1+x_2 \\ge 5$ and $x_2 \\ge 0$ give $x_1+2x_2 = (x_1+x_2)+x_2 \\ge 5$, which contradicts $x_1+2x_2 \\le 4$.</p>
 </div>
 
@@ -242,28 +297,115 @@ html: `
 <h3>Setup for $\\le$ constraints</h3>
 <p>Maximise $c^\\top x$ subject to $Ax \\le b$, $x \\ge 0$, with $b \\ge 0$. Add a slack $s_i \\ge 0$ to each row so that $Ax+s=b$. The slacks are a ready-made feasible basis. The objective row is written so that the constants on the left are the negatives of the original costs: you are looking at reduced costs.</p>
 <div class="formula-box">
-<p><b>Example Q.</b> Maximise $3x_1+2x_2$ subject to $4x_1+2x_2 \\le 5$, $x_1+x_2 \\le 2$, $x \\ge 0$. Run simplex. This is the diet question with vitamin A as the objective and upper limits on carbohydrate and fat.</p>
-<p><b>A.</b> Slacks $s_1,s_2$.</p>
-<p>Start. Rows $(x_1,x_2,s_1,s_2\\mid \\mathrm{RHS})$.</p>
-<p>$s_1: (4,\\,2,\\,1,\\,0\\mid 5)$, $s_2: (1,\\,1,\\,0,\\,1\\mid 2)$, $z: (-3,\\,-2,\\,0,\\,0\\mid 0)$.</p>
-<p>Enter $x_1$. Ratios $5/4$ and $2/1$. Pivot on $s_1$.</p>
-<p>After the pivot: $x_1: (1,\\,1/2,\\,1/4,\\,0\\mid 5/4)$, $s_2: (0,\\,1/2,\\,-1/4,\\,1\\mid 3/4)$, $z: (0,\\,-1/2,\\,3/4,\\,0\\mid 15/4)$.</p>
-<p>Enter $x_2$. Ratios $(5/4)/(1/2)=5/2$ and $(3/4)/(1/2)=3/2$. Pivot on $s_2$.</p>
-<p>Final: $x_1: (1,\\,0,\\,1/2,\\,-1\\mid 1/2)$, $x_2: (0,\\,1,\\,-1/2,\\,2\\mid 3/2)$, $z: (0,\\,0,\\,1/2,\\,1\\mid 9/2)$.</p>
-<p>Optimum: half a unit of food 1, $3/2$ units of food 2, vitamin A equal to $9/2$. Both resources are tight.</p>
+<p><b>Example Q.</b> Run simplex on the diet question with vitamin A as the objective and upper limits on carbohydrate and fat.</p>
+$$\\begin{aligned}
+\\text{maximise } & 3x_1+2x_2 \\\\
+\\text{subject to } & 4x_1+2x_2 \\le 5 \\\\
+& x_1+x_2 \\le 2 \\\\
+& x_1,x_2 \\ge 0
+\\end{aligned}$$
+<p><b>A.</b> Add a slack to each $\\le$ row.</p>
+$$\\begin{aligned}
+4x_1+2x_2+s_1 &= 5 \\\\
+x_1+x_2+s_2 &= 2 \\\\
+z-3x_1-2x_2 &= 0
+\\end{aligned}$$
+<table class="simplex">
+<caption>Start. Most negative in the $z$ row is $-3$, so $x_1$ enters. Smallest positive ratio is $5/4$, so $s_1$ leaves.</caption>
+<tr><th class="basis">Basis</th><th class="enter">$x_1$</th><th>$x_2$</th><th>$s_1$</th><th>$s_2$</th><th>RHS</th><th>Ratio</th></tr>
+<tr class="leave"><td class="basis">$s_1$</td><td class="pivot">4</td><td>2</td><td>1</td><td>0</td><td>5</td><td>5/4</td></tr>
+<tr><td class="basis">$s_2$</td><td class="enter">1</td><td>1</td><td>0</td><td>1</td><td>2</td><td>2</td></tr>
+<tr class="obj"><td class="basis">$z$</td><td class="enter">$-3$</td><td>$-2$</td><td>0</td><td>0</td><td>0</td><td></td></tr>
+</table>
+<p class="simplex-note">Gold cell: the pivot. Shaded column: entering variable. Shaded row: leaving variable.</p>
+<table class="simplex">
+<caption>After the pivot. $x_2$ now has the only negative reduced cost. Ratios $5/2$ and $3/2$, so $s_2$ leaves.</caption>
+<tr><th class="basis">Basis</th><th>$x_1$</th><th class="enter">$x_2$</th><th>$s_1$</th><th>$s_2$</th><th>RHS</th><th>Ratio</th></tr>
+<tr><td class="basis">$x_1$</td><td>1</td><td class="enter">1/2</td><td>1/4</td><td>0</td><td>5/4</td><td>5/2</td></tr>
+<tr class="leave"><td class="basis">$s_2$</td><td>0</td><td class="pivot">1/2</td><td>$-1/4$</td><td>1</td><td>3/4</td><td>3/2</td></tr>
+<tr class="obj"><td class="basis">$z$</td><td>0</td><td class="enter">$-1/2$</td><td>3/4</td><td>0</td><td>15/4</td><td></td></tr>
+</table>
+<table class="simplex">
+<caption>Final. Every coefficient in the $z$ row is $\\ge 0$, so stop.</caption>
+<tr><th class="basis">Basis</th><th>$x_1$</th><th>$x_2$</th><th>$s_1$</th><th>$s_2$</th><th>RHS</th></tr>
+<tr><td class="basis">$x_1$</td><td>1</td><td>0</td><td>1/2</td><td>$-1$</td><td>1/2</td></tr>
+<tr><td class="basis">$x_2$</td><td>0</td><td>1</td><td>$-1/2$</td><td>2</td><td>3/2</td></tr>
+<tr class="obj"><td class="basis">$z$</td><td>0</td><td>0</td><td>1/2</td><td>1</td><td>9/2</td></tr>
+</table>
+<p>Read the basic column against the right-hand side. Half a unit of food 1, $3/2$ units of food 2, vitamin A equal to $9/2$. Both slacks are nonbasic, so both resources are tight.</p>
 </div>
 
 <h3>Phase 1</h3>
 <p>If the origin is not feasible, slacks are not a feasible basis. Typical causes: a $\\ge$ constraint, or an equality. Subtract a surplus from a $\\ge$ row, then add an artificial variable to every row that still has no obvious basic variable. Maximise the negative of the sum of artificials (or minimise the sum). If the best value is 0, drop the artificial columns and start phase 2 from that basis. If the best value is negative (the sum of artificials is positive), the LP is infeasible.</p>
 <div class="formula-box">
-<p><b>Example Q.</b> Maximise $4x_1+3x_2$ subject to $x_1+x_2 \\le 40$, $3x_1+x_2 \\le 90$, $x_2 \\ge 8$, $x \\ge 0$. Find a feasible solution by phase 1 only.</p>
-<p><b>A.</b> $x_1+x_2+s_1=40$, $3x_1+x_2+s_2=90$, $x_2-s_3+a=8$. Phase 1 maximises $w=-a$.</p>
-<p>After pricing out $a$, the $w$ row wants $x_2$ to enter. Ratios 40, 90 and 8, so $a$ leaves.</p>
-<p>The new point is $x_1=0$, $x_2=8$, $s_1=32$, $s_2=82$, $s_3=0$, and $w=0$. Artificial value is 0, so this is feasible: 0 hours of exam prep and 8 hours of project writing. The question that asks only for a feasible solution stops here. Phase 2 would then maximise $4x_1+3x_2$ from this basis.</p>
+<p><b>Example Q.</b> Find a feasible solution by phase 1 only.</p>
+$$\\begin{aligned}
+\\text{maximise } & 4x_1+3x_2 \\\\
+\\text{subject to } & x_1+x_2 \\le 40 \\\\
+& 3x_1+x_2 \\le 90 \\\\
+& x_2 \\ge 8 \\\\
+& x_1,x_2 \\ge 0
+\\end{aligned}$$
+<p><b>A.</b> The origin fails $x_2 \\ge 8$. One surplus and one artificial:</p>
+$$\\begin{aligned}
+x_1+x_2+s_1 &= 40 \\\\
+3x_1+x_2+s_2 &= 90 \\\\
+x_2-s_3+a &= 8
+\\end{aligned}$$
+<p>Phase 1 maximises $w=-a$. After $a$ is priced out of the objective, $x_2$ enters.</p>
+<table class="simplex">
+<caption>Phase 1 start. Ratios 40, 90 and 8. The artificial leaves.</caption>
+<tr><th class="basis">Basis</th><th>$x_1$</th><th class="enter">$x_2$</th><th>$s_1$</th><th>$s_2$</th><th>$s_3$</th><th>$a$</th><th>RHS</th><th>Ratio</th></tr>
+<tr><td class="basis">$s_1$</td><td>1</td><td class="enter">1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>40</td><td>40</td></tr>
+<tr><td class="basis">$s_2$</td><td>3</td><td class="enter">1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>90</td><td>90</td></tr>
+<tr class="leave"><td class="basis">$a$</td><td>0</td><td class="pivot">1</td><td>0</td><td>0</td><td>$-1$</td><td>1</td><td>8</td><td>8</td></tr>
+<tr class="obj"><td class="basis">$w$</td><td>0</td><td class="enter">$-1$</td><td>0</td><td>0</td><td>1</td><td>0</td><td>$-8$</td><td></td></tr>
+</table>
+<table class="simplex">
+<caption>Phase 1 done. $w=0$ and $a$ is nonbasic, so this basis is feasible for the original LP. Stop: the question did not ask for phase 2.</caption>
+<tr><th class="basis">Basis</th><th>$x_1$</th><th>$x_2$</th><th>$s_1$</th><th>$s_2$</th><th>$s_3$</th><th>$a$</th><th>RHS</th></tr>
+<tr><td class="basis">$s_1$</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>$-1$</td><td>32</td></tr>
+<tr><td class="basis">$s_2$</td><td>3</td><td>0</td><td>0</td><td>1</td><td>1</td><td>$-1$</td><td>82</td></tr>
+<tr><td class="basis">$x_2$</td><td>0</td><td>1</td><td>0</td><td>0</td><td>$-1$</td><td>1</td><td>8</td></tr>
+<tr class="obj"><td class="basis">$w$</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+</table>
+<p>Read off $x_1=0$, $x_2=8$: no exam-prep hours, and 8 hours of project writing. Phase 2 would maximise $4x_1+3x_2$ from this basis.</p>
 </div>
 <div class="formula-box">
-<p><b>Example Q.</b> Maximise $x_1+3x_2$ subject to $2x_1-2x_2=1$, $x_1+x_2 \\ge 5$, $x \\ge 0$. Why is phase 1 required, and what feasible point does it produce?</p>
-<p><b>A.</b> $(0,0)$ fails both constraints. Put $2x_1-2x_2+a_1=1$ and $x_1+x_2-s+a_2=5$. Phase 1 drives $a_1=a_2=0$ and ends at $x_1=11/4$, $x_2=9/4$. Check: $2(11/4)-2(9/4)=1$ and $11/4+9/4=5$.</p>
+<p><b>Example Q.</b> Why does this LP need phase 1, and what feasible point does phase 1 produce?</p>
+$$\\begin{aligned}
+\\text{maximise } & x_1+3x_2 \\\\
+\\text{subject to } & 2x_1-2x_2 = 1 \\\\
+& x_1+x_2 \\ge 5 \\\\
+& x_1,x_2 \\ge 0
+\\end{aligned}$$
+<p><b>A.</b> $(0,0)$ fails both constraints. Artificials on both rows:</p>
+$$\\begin{aligned}
+2x_1-2x_2+a_1 &= 1 \\\\
+x_1+x_2-s+a_2 &= 5
+\\end{aligned}$$
+<table class="simplex">
+<caption>Phase 1 start, after pricing out $a_1$ and $a_2$. Enter $x_1$. Ratios $1/2$ and $5$, so $a_1$ leaves.</caption>
+<tr><th class="basis">Basis</th><th class="enter">$x_1$</th><th>$x_2$</th><th>$s$</th><th>$a_1$</th><th>$a_2$</th><th>RHS</th><th>Ratio</th></tr>
+<tr class="leave"><td class="basis">$a_1$</td><td class="pivot">2</td><td>$-2$</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1/2</td></tr>
+<tr><td class="basis">$a_2$</td><td class="enter">1</td><td>1</td><td>$-1$</td><td>0</td><td>1</td><td>5</td><td>5</td></tr>
+<tr class="obj"><td class="basis">$w$</td><td class="enter">$-3$</td><td>1</td><td>1</td><td>0</td><td>0</td><td>$-6$</td><td></td></tr>
+</table>
+<table class="simplex">
+<caption>Enter $x_2$. The $x_1$ row has a negative entry in that column, so it has no ratio. $a_2$ leaves.</caption>
+<tr><th class="basis">Basis</th><th>$x_1$</th><th class="enter">$x_2$</th><th>$s$</th><th>$a_1$</th><th>$a_2$</th><th>RHS</th><th>Ratio</th></tr>
+<tr><td class="basis">$x_1$</td><td>1</td><td class="enter">$-1$</td><td>0</td><td>1/2</td><td>0</td><td>1/2</td><td></td></tr>
+<tr class="leave"><td class="basis">$a_2$</td><td>0</td><td class="pivot">2</td><td>$-1$</td><td>$-1/2$</td><td>1</td><td>9/2</td><td>9/4</td></tr>
+<tr class="obj"><td class="basis">$w$</td><td>0</td><td class="enter">$-2$</td><td>1</td><td>3/2</td><td>0</td><td>$-9/2$</td><td></td></tr>
+</table>
+<table class="simplex">
+<caption>Phase 1 optimum. $w=0$, both artificials nonbasic.</caption>
+<tr><th class="basis">Basis</th><th>$x_1$</th><th>$x_2$</th><th>$s$</th><th>$a_1$</th><th>$a_2$</th><th>RHS</th></tr>
+<tr><td class="basis">$x_1$</td><td>1</td><td>0</td><td>$-1/2$</td><td>1/4</td><td>1/2</td><td>11/4</td></tr>
+<tr><td class="basis">$x_2$</td><td>0</td><td>1</td><td>$-1/2$</td><td>$-1/4$</td><td>1/2</td><td>9/4</td></tr>
+<tr class="obj"><td class="basis">$w$</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+</table>
+<p>Feasible point: $x_1=11/4$, $x_2=9/4$. Check: $2(11/4)-2(9/4)=1$ and $11/4+9/4=5$.</p>
 </div>
 
 <h3>Degeneracy, cycling, complexity</h3>
@@ -290,7 +432,19 @@ html: `
 <div class="callout"><b>Focus:</b> the dual is the tightest bound you can build by weighting the primal constraints. Writing the dual is a mechanical translation. Interpreting infeasibility and sensitivity is the part that needs a sentence.</div>
 
 <h3>Where the dual comes from</h3>
-<p>Pottery: maximise $40x_1+50x_2$ subject to $x_1+2x_2 \\le 40$ (hours) and $4x_1+3x_2 \\le 120$ (clay). Take $y_1 \\ge 0$ times the first row and $y_2 \\ge 0$ times the second. If $y_1+4y_2 \\ge 40$ and $2y_1+3y_2 \\ge 50$, then every feasible $(x_1,x_2)$ has profit at most $40y_1+120y_2$. The cheapest such upper bound is the dual: minimise $40y_1+120y_2$ subject to those two inequalities, $y \\ge 0$.</p>
+<p>Pottery. Take $y_1 \\ge 0$ times the hours row and $y_2 \\ge 0$ times the clay row. If those weights dominate the profit coefficients, every feasible $(x_1,x_2)$ has profit at most $40y_1+120y_2$. The cheapest such upper bound is the dual.</p>
+$$\\begin{aligned}
+\\text{maximise } & 40x_1+50x_2 \\\\
+\\text{subject to } & x_1+2x_2 \\le 40 && \\text{(hours)} \\\\
+& 4x_1+3x_2 \\le 120 && \\text{(clay)} \\\\
+& x_1,x_2 \\ge 0
+\\end{aligned}$$
+$$\\begin{aligned}
+\\text{minimise } & 40y_1+120y_2 \\\\
+\\text{subject to } & y_1+4y_2 \\ge 40 \\\\
+& 2y_1+3y_2 \\ge 50 \\\\
+& y_1,y_2 \\ge 0
+\\end{aligned}$$
 <div class="formula-box">
 <p><b>Example Q.</b> In that story, what is $y_1$ at the optimum, in words?</p>
 <p><b>A.</b> The shadow price of an hour of labour: how much the optimal profit would move if you had one more hour, inside the range where the same basis stays optimal. The dual objective is in euro, so $y_1$ is in euro per hour.</p>
@@ -309,16 +463,57 @@ html: `
 </table>
 <p>Primal maximisation swaps max and min and flips every inequality. Equality and "free" do not flip.</p>
 <div class="formula-box">
-<p><b>Example Q.</b> Minimise $5x_1+8x_2$ subject to $3x_1+2x_2 \\ge 15$, $x_1+4x_2=20$, $x_1-x_2 \\le 5$, $x_1 \\ge 0$, $x_2$ free. Write the dual.</p>
-<p><b>A.</b> Maximise $15y_1+20y_2+5y_3$ subject to $3y_1+y_2+y_3 \\le 5$, $2y_1+4y_2-y_3=8$, with $y_1 \\ge 0$, $y_2$ free, $y_3 \\le 0$. This is the 2026 dual. $x_2$ free forces the second dual constraint to be an equality. The $\\le$ row in a minimisation forces $y_3 \\le 0$.</p>
+<p><b>Example Q.</b> Write the dual. This is the 2026 one.</p>
+$$\\begin{aligned}
+\\text{minimise } & 5x_1+8x_2 \\\\
+\\text{subject to } & 3x_1+2x_2 \\ge 15 \\\\
+& x_1+4x_2 = 20 \\\\
+& x_1-x_2 \\le 5 \\\\
+& x_1 \\ge 0,\\; x_2 \\text{ free}
+\\end{aligned}$$
+<p><b>A.</b> $x_2$ free forces the second dual constraint to be an equality. The $\\le$ row in a minimisation forces $y_3 \\le 0$.</p>
+$$\\begin{aligned}
+\\text{maximise } & 15y_1+20y_2+5y_3 \\\\
+\\text{subject to } & 3y_1+y_2+y_3 \\le 5 \\\\
+& 2y_1+4y_2-y_3 = 8 \\\\
+& y_1 \\ge 0,\\; y_2 \\text{ free},\\; y_3 \\le 0
+\\end{aligned}$$
 </div>
 <div class="formula-box">
-<p><b>Example Q.</b> Maximise $6x_1+4x_2$ subject to $2x_1+4x_2 \\ge 12$, $x_1+x_2=7$, $x_1 \\le 4$, $x_2 \\le 5$, $x \\ge 0$. Write the dual.</p>
-<p><b>A.</b> Minimise $12y_1+7y_2+4y_3+5y_4$ subject to $2y_1+y_2+y_3 \\ge 6$ and $4y_1+y_2+y_4 \\ge 4$. Signs: $y_1 \\le 0$ (a $\\ge$ row in a maximisation), $y_2$ free, $y_3 \\ge 0$, $y_4 \\ge 0$.</p>
+<p><b>Example Q.</b> Write the dual.</p>
+$$\\begin{aligned}
+\\text{maximise } & 6x_1+4x_2 \\\\
+\\text{subject to } & 2x_1+4x_2 \\ge 12 \\\\
+& x_1+x_2 = 7 \\\\
+& x_1 \\le 4 \\\\
+& x_2 \\le 5 \\\\
+& x_1,x_2 \\ge 0
+\\end{aligned}$$
+<p><b>A.</b> $y_1 \\le 0$ because a $\\ge$ row in a maximisation is the non-standard direction. $y_2$ is free. $y_3 \\ge 0$ and $y_4 \\ge 0$.</p>
+$$\\begin{aligned}
+\\text{minimise } & 12y_1+7y_2+4y_3+5y_4 \\\\
+\\text{subject to } & 2y_1+y_2+y_3 \\ge 6 \\\\
+& 4y_1+y_2+y_4 \\ge 4 \\\\
+& y_1 \\le 0,\\; y_2 \\text{ free},\\; y_3 \\ge 0,\\; y_4 \\ge 0
+\\end{aligned}$$
 </div>
 <div class="formula-box">
-<p><b>Example Q.</b> Maximise $x_1+2x_2+3x_3$ subject to $3x_1+5x_2+4x_3=7$, $6x_1+x_2+2x_3 \\le 5$, $4x_1-3x_2-x_3 \\ge 10$, all $x_i \\ge 0$. Write the dual.</p>
-<p><b>A.</b> Minimise $7y_1+5y_2+10y_3$ subject to $3y_1+6y_2+4y_3 \\ge 1$, $5y_1+y_2-3y_3 \\ge 2$, $4y_1+2y_2-y_3 \\ge 3$, with $y_1$ free, $y_2 \\ge 0$, $y_3 \\le 0$.</p>
+<p><b>Example Q.</b> Write the dual.</p>
+$$\\begin{aligned}
+\\text{maximise } & x_1+2x_2+3x_3 \\\\
+\\text{subject to } & 3x_1+5x_2+4x_3 = 7 \\\\
+& 6x_1+x_2+2x_3 \\le 5 \\\\
+& 4x_1-3x_2-x_3 \\ge 10 \\\\
+& x_1,x_2,x_3 \\ge 0
+\\end{aligned}$$
+<p><b>A.</b> $y_1$ is free, $y_2 \\ge 0$, and $y_3 \\le 0$.</p>
+$$\\begin{aligned}
+\\text{minimise } & 7y_1+5y_2+10y_3 \\\\
+\\text{subject to } & 3y_1+6y_2+4y_3 \\ge 1 \\\\
+& 5y_1+y_2-3y_3 \\ge 2 \\\\
+& 4y_1+2y_2-y_3 \\ge 3 \\\\
+& y_1 \\text{ free},\\; y_2 \\ge 0,\\; y_3 \\le 0
+\\end{aligned}$$
 </div>
 
 <h3>What the two problems say about each other</h3>
@@ -371,25 +566,53 @@ html: `
 </table>
 <div class="formula-box">
 <p><b>Example Q.</b> Features use 50, 70, 60, 40, 80 hours and give value 80, 110, 95, 60, 130. You have 200 hours. Feature 3 only if feature 1 is chosen. At most one of features 4 and 5. Formulate.</p>
-<p><b>A.</b> $x_i \\in \\{0,1\\}$, equal to 1 if feature $i$ is built. Maximise $80x_1+110x_2+95x_3+60x_4+130x_5$. Hours: $50x_1+70x_2+60x_3+40x_4+80x_5 \\le 200$. Dependency: $x_3 \\le x_1$. Conflict: $x_4+x_5 \\le 1$. This is the 2026 formulation. Each of those three constraints is its own mark block.</p>
+<p><b>A.</b> $x_i \\in \\{0,1\\}$, equal to 1 if feature $i$ is built. This is the 2026 formulation. Each constraint is its own mark block.</p>
+$$\\begin{aligned}
+\\text{maximise } & 80x_1+110x_2+95x_3+60x_4+130x_5 \\\\
+\\text{subject to } & 50x_1+70x_2+60x_3+40x_4+80x_5 \\le 200 \\\\
+& x_3 \\le x_1 \\\\
+& x_4+x_5 \\le 1 \\\\
+& x_i \\in \\{0,1\\}
+\\end{aligned}$$
 </div>
 <div class="formula-box">
 <p><b>Example Q.</b> Four patients, four rooms, value $v_{ij}$ for putting patient $i$ in room $j$. Every patient once, every room once, maximise total value.</p>
-<p><b>A.</b> $x_{ij} \\in \\{0,1\\}$. Maximise $\\sum_{i,j} v_{ij} x_{ij}$. For each patient $i$, $\\sum_j x_{ij}=1$. For each room $j$, $\\sum_i x_{ij}=1$. That is the assignment problem. Do not use $\\le$ here: "exactly one" is an equality. A $\\le$ would allow an empty room.</p>
+<p><b>A.</b> That is the assignment problem. Do not use $\\le$ here: "exactly one" is an equality. A $\\le$ would allow an empty room.</p>
+$$\\begin{aligned}
+\\text{maximise } & \\sum_{i,j} v_{ij} x_{ij} \\\\
+\\text{subject to } & \\sum_j x_{ij} = 1 && \\text{for each patient } i \\\\
+& \\sum_i x_{ij} = 1 && \\text{for each room } j \\\\
+& x_{ij} \\in \\{0,1\\}
+\\end{aligned}$$
 </div>
 
 <h3>Graphs</h3>
 <div class="formula-box">
 <p><b>Example Q.</b> Maximum matching. A matching is a set of edges with no two sharing a vertex. Write an ILP.</p>
-<p><b>A.</b> $x_e \\in \\{0,1\\}$ for each edge, 1 if the edge is taken. Maximise $\\sum_e x_e$. For each vertex $v$, $\\sum_{e \\ni v} x_e \\le 1$. The objective counts edges. The constraints are the definition of a matching. Nothing else is required: non-adjacent edges are already allowed.</p>
+<p><b>A.</b> $x_e$ is 1 if edge $e$ is taken. The objective counts edges. The constraints are the definition of a matching. Nothing else is required.</p>
+$$\\begin{aligned}
+\\text{maximise } & \\sum_e x_e \\\\
+\\text{subject to } & \\sum_{e \\ni v} x_e \\le 1 && \\text{for each vertex } v \\\\
+& x_e \\in \\{0,1\\}
+\\end{aligned}$$
 </div>
 <div class="formula-box">
 <p><b>Example Q.</b> Largest team, with an edge between any two people who refuse to work together. Write the ILP. The edges are the incompatible pairs, not the friendships.</p>
-<p><b>A.</b> $x_i \\in \\{0,1\\}$, 1 if person $i$ is on the team. Maximise $\\sum_i x_i$. For every edge $\\{i,j\\}$, $x_i+x_j \\le 1$. This is a maximum independent set. On the Spring 2024/25 figure, person 2 is incompatible with 1, 3, 5, 7, 8 and 10, so those six inequalities are part of the model, together with one inequality for every other edge in the figure.</p>
+<p><b>A.</b> $x_i$ is 1 if person $i$ is on the team. This is a maximum independent set. On the Spring 2024/25 figure, person 2 is incompatible with 1, 3, 5, 7, 8 and 10, so those six inequalities are part of the model, together with one inequality for every other edge.</p>
+$$\\begin{aligned}
+\\text{maximise } & \\sum_i x_i \\\\
+\\text{subject to } & x_i+x_j \\le 1 && \\text{for every edge } \\{i,j\\} \\\\
+& x_i \\in \\{0,1\\}
+\\end{aligned}$$
 </div>
 <div class="formula-box">
 <p><b>Example Q.</b> You need a cover of the edges: every edge must touch a chosen vertex, and you want as few vertices as possible. How does the ILP differ from the team ILP?</p>
-<p><b>A.</b> Minimise $\\sum_v x_v$ subject to $x_u+x_v \\ge 1$ for every edge, $x_v \\in \\{0,1\\}$. The inequality has flipped from "at most one" to "at least one", and the objective has flipped from max to min. Same variables, different problem. This is the vertex-cover ILP used for the rounding algorithm in week 12.</p>
+<p><b>A.</b> The inequality has flipped from "at most one" to "at least one", and the objective has flipped from max to min. Same variables, different problem. This is the vertex-cover ILP used for the rounding algorithm in week 12.</p>
+$$\\begin{aligned}
+\\text{minimise } & \\sum_v x_v \\\\
+\\text{subject to } & x_u+x_v \\ge 1 && \\text{for every edge } \\{u,v\\} \\\\
+& x_v \\in \\{0,1\\}
+\\end{aligned}$$
 </div>
 
 <h3>Checks</h3>
@@ -546,7 +769,12 @@ html: `
 </div>
 
 <h3>Vertex cover by LP rounding</h3>
-<p>Minimise $\\sum_v x_v$ subject to $x_u+x_v \\ge 1$ for every edge, and $0 \\le x_v \\le 1$ in the relaxation. Solve the LP. Set $x_v=1$ if $x_v^* \\ge 1/2$, else 0.</p>
+<p>Solve the LP relaxation, then set $x_v=1$ if $x_v^* \\ge 1/2$, else 0.</p>
+$$\\begin{aligned}
+\\text{minimise } & \\sum_v x_v \\\\
+\\text{subject to } & x_u+x_v \\ge 1 && \\text{for every edge } \\{u,v\\} \\\\
+& 0 \\le x_v \\le 1
+\\end{aligned}$$
 <ul>
 <li>Feasible: each edge has $x_u^*+x_v^* \\ge 1$, so at least one endpoint is $\\ge 1/2$ and is selected.</li>
 <li>Factor 2: you pay 1 for a vertex the LP paid at least $1/2$ for, so the cover costs at most $2\\,\\mathrm{OPT}_{LP}$. And $\\mathrm{OPT}_{LP} \\le \\mathrm{OPT}_{ILP}$ because this is a minimisation relaxation.</li>
@@ -557,7 +785,12 @@ html: `
 </div>
 
 <h3>Set cover by randomised rounding</h3>
-<p>Minimise $\\sum_i c_i x_i$ subject to, for each element, the sum of $x_i$ over sets that contain it being at least 1, with $x_i \\in \\{0,1\\}$. Relax to $[0,1]$.</p>
+<p>Relax $x_i \\in \\{0,1\\}$ to $0 \\le x_i \\le 1$.</p>
+$$\\begin{aligned}
+\\text{minimise } & \\sum_i c_i x_i \\\\
+\\text{subject to } & \\sum_{i:\\, e \\in S_i} x_i \\ge 1 && \\text{for each element } e \\\\
+& x_i \\in \\{0,1\\}
+\\end{aligned}$$
 <p>Pick set $i$ with probability $x_i^*$. In expectation the cost equals the LP cost, which is good. Feasibility is not guaranteed: an element covered fractionally by several sets is missed with probability $\\prod (1-x_i^*) \\le e^{-\\sum x_i^*} \\le 1/e$.</p>
 <p>Repeat $\\log n$ independent rounds and take the union, or pick set $i$ with probability $\\min(1,\\, x_i^* \\log n)$. The expected cost grows by that $\\log n$ factor, and the chance an element is missed becomes small. Since $\\mathrm{OPT}_{LP} \\le \\mathrm{OPT}$, the expected cost is at most $\\log n$ times optimal. That is the split the 2026 mark scheme uses: feasibility is the boost, and the ratio is "the same factor multiplies the cost".</p>
 <div class="formula-box">
@@ -567,8 +800,12 @@ html: `
 
 <h3>Facility location, the ILP in the briefing</h3>
 <p>Open a subset of facilities and connect every client to an open facility. Opening facility $f$ costs $c_f$. Connecting client $j$ to $f$ costs $d_{fj}$.</p>
-$$\\min \\sum_f c_f y_f + \\sum_f \\sum_j d_{fj} x_{fj}$$
-<p>subject to $\\sum_f x_{fj}=1$ for each client, $x_{fj} \\le y_f$ for every pair, and $y_f,x_{fj} \\in \\{0,1\\}$.</p>
+$$\\begin{aligned}
+\\text{minimise } & \\sum_f c_f y_f + \\sum_f \\sum_j d_{fj} x_{fj} \\\\
+\\text{subject to } & \\sum_f x_{fj} = 1 && \\text{for each client } j \\\\
+& x_{fj} \\le y_f && \\text{for every facility } f \\text{ and client } j \\\\
+& y_f, x_{fj} \\in \\{0,1\\}
+\\end{aligned}$$
 <div class="formula-box">
 <p><b>Example Q.</b> Use the set-cover idea to sketch an approximation algorithm. A clean design is enough. You are not expected to prove the best known factor.</p>
 <p><b>A.</b> Solve the LP relaxation. Open facility $f$ independently with probability $\\min(1,\\, y_f^* \\log |C|)$. Assign each client to the cheapest open facility among those with $x_{fj}^*&gt;0$. If a client has none, repeat the trial.</p>
